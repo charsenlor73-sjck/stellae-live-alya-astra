@@ -1,0 +1,175 @@
+"""Head builder: six drawings of one character -> layered head for the rig.
+   python -I build_head.py recipe.json out_dir
+Reads (paths come from the recipe): bust, front hair, back hair, bald face with features, laughing face.
+Landmarks in the recipe are pixels of the 1254x1254 bust drawing. `off` moves them onto the rig's head."""
+import cv2, json, os, sys, numpy as np
+from scipy import ndimage as ndi, optimize
+from PIL import Image
+H = W = 1254
+blur = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
+ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
+lum = lambda I: I @ np.array([.3, .59, .11], np.float32)
+big = lambda m, k: (lambda l: np.isin(l[0], 1 + np.where(np.array(ndi.sum(m, l[0], range(1, l[1] + 1))) > k)[0]))(ndi.label(m))
+gray = lambda I: cv2.cvtColor(I.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
+
+def rd(p):
+    I = cv2.imread(p); assert I is not None, 'missing image: ' + p
+    if I.shape[:2] != (H, W): I = cv2.resize(I, (W, H), interpolation=cv2.INTER_AREA)
+    return cv2.cvtColor(I, cv2.COLOR_BGR2RGB).astype(np.float32)
+def bleed(C, a, thr=.92):
+    i = ndi.distance_transform_edt(a < thr, return_distances=False, return_indices=True); C = np.where((a < thr)[..., None], C[i[0], i[1]], C).copy(); C[..., 1] = np.minimum(C[..., 1], np.maximum(C[..., 0], C[..., 2])); return C
+def degreen(C, a, how):
+    """Take leftover green-screen light out of a part. 'lilac': nothing on it is green or yellow. 'hair': learn how green this hair is at each brightness and allow no more. 'body': green may not be the strongest colour."""
+    if not how: return C
+    m = np.maximum(C[..., 0], C[..., 2]); C = C.copy()
+    if how == 'lilac': cap = (C[..., 0] + C[..., 2]) / 2 + 1
+    elif how == 'body': cap = m * .985
+    else:
+        so = ndi.binary_erosion(a > .97, iterations=5); b = (m / 16).astype(int).clip(0, 15); r = C[..., 1] / np.maximum(m, 1); q = np.array([np.percentile(r[so & (b == i)], 88) if (so & (b == i)).sum() > 200 else np.nan for i in range(16)]); ok = ~np.isnan(q)
+        if ok.sum() < 3: return C
+        cap = np.interp(m, (np.arange(16)[ok] + .5) * 16, np.minimum(q[ok], .99) + .012) * m; cap = np.maximum(cap, (C[..., 0] + C[..., 2]) / 2)   # white highlights are not green
+    C[..., 1] = np.minimum(C[..., 1], cap); return C
+def key(I, lo=.10, hi=.82):
+    bg = np.array([np.median(np.r_[I[:24, :24, i].ravel(), I[:24, -24:, i].ravel()]) for i in range(3)], np.float32); ex = I[..., 1] - np.maximum(I[..., 0], I[..., 2])
+    a = np.clip((1 - np.clip(ex / (bg[1] - max(bg[0], bg[2])), 0, 1) - lo) / hi, 0, 1); F = ((I - (1 - a[..., None]) * bg) / np.maximum(a[..., None], .12)).clip(0, 255)
+    return np.where(a[..., None] > .92, I, F), a.astype(np.float32)
+def edges(C, a):
+    """Clean cut-out edges: smooth the edge colour (no dotted outlines), then limit green to what the nearest solid colour has.
+    If the edge is a different material than that neighbour (pale strand over dark hair), fall back to a neutral limit."""
+    C = C.clip(0, 255); w = np.clip((a - .3) / .65, 0, 1) ** 2; q = blur(w, 1.1); S_ = blur(C * w[..., None], 1.1) / np.maximum(q, 1e-3)[..., None]; k = (ss(.90, .99, a) + (q < .02)).clip(0, 1)[..., None]; C = S_ * (1 - k) + C * k
+    so = (ndi.minimum_filter(a, 3) > .97).astype(np.float32); d, i = ndi.distance_transform_edt(so < .5, return_indices=True); N = blur(C * so[..., None], 1.5) / np.maximum(blur(so, 1.5), 1e-3)[..., None]; N = N[i[0], i[1]]; hue = lambda I: np.log((I[..., 2] + 10) / (I[..., 0] + 10)); sim = np.exp(-np.abs(hue(C) - hue(N)) / .3)
+    lim = np.maximum(C[..., 0], C[..., 2]) * (N[..., 1] / np.maximum(np.maximum(N[..., 0], N[..., 2]), 8) + .02) * sim + (C[..., 0] + C[..., 2]) / 2 * (1 - sim); e = np.clip(1 - (ndi.minimum_filter(a, 9) - .9) / .08, 0, 1); C = C.copy(); C[..., 1] = C[..., 1] * (1 - e) + np.minimum(C[..., 1], lim) * e
+    i = ndi.distance_transform_edt(a < .12, return_distances=False, return_indices=True); return np.where((a < .12)[..., None], C[i[0], i[1]], C)
+def align(A, B, m):
+    "small affine drift between two drawings of the same head"
+    T = np.eye(2, 3, dtype=np.float32)
+    try: cc, T = cv2.findTransformECC(cv2.GaussianBlur(gray(A), (0, 0), 1.5), cv2.GaussianBlur(gray(B), (0, 0), 1.5), T, cv2.MOTION_AFFINE, (3, 90, 1e-6), m, 5)
+    except cv2.error: return B, 0, 0
+    d = np.abs(T @ np.array([[450, 800, 627], [430, 430, 620], [1, 1, 1]], np.float32) - np.array([[450, 800, 627], [430, 430, 620]], np.float32)).max()
+    if cc < .6 or d > 24: return B, cc, -d
+    return cv2.warpAffine(B, T, (W, H), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE).clip(0, 255), cc, d
+def snap(P, I, y0, c):
+    "smooth the jaw points, then pull them onto the darkest line nearby"
+    P = np.array(P, np.float32); n = len(P); Q = []
+    for i in range(n):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[(i + 1) % n], P[(i + 2) % n]
+        if min(p0[1], p1[1], p2[1], p3[1]) < y0: Q.append(p1); continue
+        for t in np.linspace(0, 1, 14, endpoint=False): Q.append(.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    Q = np.array(Q, np.float32); l = blur(lum(I), .9); T = np.roll(Q, -1, 0) - np.roll(Q, 1, 0); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-3); N = np.stack([-T[:, 1], T[:, 0]], 1); N *= np.sign(((Q - np.array(c)) * N).sum(1))[:, None]
+    off = np.zeros(len(Q)); d = np.arange(-6, 6.01, .25)
+    for i, q in enumerate(Q):
+        if q[1] > y0 + 4: v = ndi.map_coordinates(l, [q[1] + d * N[i, 1], q[0] + d * N[i, 0]], order=1) + np.abs(d) * 2.2; off[i] = d[v.argmin()]
+    off = ndi.gaussian_filter1d(ndi.median_filter(off, 13, mode='wrap'), 3, mode='wrap'); return Q + N * off[:, None], N, off
+def stroke(P, w, f=.45):
+    S = 8; P = np.array(P, np.float32); x0, y0 = np.floor(P.min(0) - 6).astype(int); x1, y1 = np.ceil(P.max(0) + 6).astype(int); m = np.zeros(((y1 - y0) * S, (x1 - x0) * S), np.uint8)
+    for a, b in zip(P[:-1], P[1:]): cv2.line(m, tuple(np.round((a - [x0, y0]) * S).astype(int).tolist()), tuple(np.round((b - [x0, y0]) * S).astype(int).tolist()), 255, max(1, int(round(w * S))), cv2.LINE_AA)
+    o = np.zeros((H, W), np.float32); o[y0:y1, x0:x1] = cv2.resize(m, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA) / 255.; return blur(o, f)
+def poly(P, f=.8):
+    S = 4; m = np.zeros((H * S, W * S), np.uint8); cv2.fillPoly(m, [np.round(np.array(P, np.float32) * S).astype(np.int32)], 255); m = cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; return blur(m, f) if f else m
+rect = lambda b, f=1.5: poly([(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])], f)
+def tone(src, ref, v, s=14):
+    v = v.astype(np.float32); w = blur(v, s)[..., None]; d = blur((ref - src) * v[..., None], s) / np.maximum(w, 1e-3); g = ((ref - src) * v[..., None]).sum((0, 1)) / max(v.sum(), 1); k = np.clip(w * 4, 0, 1); return (src + d * k + g * (1 - k)).clip(0, 255)
+def fill(I, m):
+    "paint the features out: multi-scale blur of the skin around them"
+    l = lum(I); ok = (m < .02) & (l > 100); v = (1 - m) * (l > np.median(l[ok]) - 16); v = np.minimum(v, ndi.minimum_filter(v, 5)); v = np.where(m < .02, np.maximum(v, 0), v)[..., None]; keep = (1 - m)[..., None]; acc = np.zeros_like(I); w = np.zeros((H, W, 1), np.float32)
+    for s in (5, 9, 16, 28, 50, 90):
+        b = blur(I * v, s); q = blur(v[..., 0], s)[..., None]; k = np.clip(q * 3 - .25, 0, 1) * (1 - w); acc += b / np.maximum(q, 1e-3) * k; w += k
+    return I * keep + (acc / np.maximum(w, 1e-3)) * (1 - keep)
+def fit_iris(I, op, side):
+    "fit a super-ellipse to the dark rim of the iris"
+    l = lum(I); in_ = op > .97; sat = (I.max(2) - I.min(2)) / np.maximum(I.max(2), 1); col = in_ & ((l < 120) | (sat > .42)); col = big(ndi.binary_opening(col, iterations=1), 200); lab, n = ndi.label(ndi.binary_closing(col, iterations=3)); sz = ndi.sum(col, lab, range(1, n + 1)); col = ndi.binary_fill_holes(lab == 1 + int(np.argmax(sz)))
+    ys, xs = np.where(col); E = []
+    for y in range(ys.min() + 2, ys.max() + 1):
+        r = np.where(col[y])[0]
+        if len(r) < 6: continue
+        for x, s in ((r[0], -1), (r[-1], 1)):
+            if op[y, max(0, min(W - 1, x + 3 * s))] > .9: E.append((x + .5 * s, y))
+    E = np.array(E, float); x0, x1 = E[:, 0].min(), E[:, 0].max(); yb = ys.max()
+    f = lambda p: (np.abs((E[:, 0] - p[0]) / p[2]) ** 2.15 + np.abs((E[:, 1] - p[1]) / p[3]) ** 2.15) ** (1 / 2.15) - 1
+    r = optimize.least_squares(lambda p: np.r_[f(p) * 24, (p[3] / p[2] - 1.08) * 14], [(x0 + x1) / 2, yb - 26, (x1 - x0) / 2, 27], bounds=([(x0 + x1) / 2 - 4, yb - 34, (x1 - x0) / 2 - 2, 20], [(x0 + x1) / 2 + 4, yb - 16, (x1 - x0) / 2 + 3, 36]), loss='soft_l1', f_scale=1.); return [round(float(v), 2) for v in r.x]
+
+def build(c, out):
+    os.makedirs(out, exist_ok=True); g = lambda k: rd(c.get('files', {}).get(k, k + '.png')); ox, oy = c.get('off', [0, 0]); mono = c.get('mono', False); L = {}; rep = {}
+    M = g('bust'); en = np.zeros((H, W), np.uint8); x0, y0, x1, y1 = c['faceBox']; en[y0:y1, x0:x1] = 255
+    E, cc, d = align(M, g('face'), en); rep['face'] = (round(float(cc), 3), round(float(d), 1)); F0 = g('front'); hm = (ndi.binary_erosion(key(F0)[1] > .95, iterations=4) * 255).astype(np.uint8); F0, cc, d = align(M, F0, hm); rep['front'] = (round(float(cc), 3), round(float(d), 1)); B0 = g('back')
+    def add(id, C, a, **k):
+        a = np.clip(a, 0, 1); ys, xs = np.where(a > .012); p = 3; x0, x1, y0, y1 = max(xs.min() - p, 0), min(xs.max() + p + 1, W), max(ys.min() - p, 0), min(ys.max() + p + 1, H)
+        if id.startswith('hair') or c.get('noGreen') == 'lilac': C = degreen(C, a, 'lilac' if c.get('noGreen') == 'lilac-hair' else c.get('noGreen'))
+        if mono and id not in c.get('keepColor', []) and not id.startswith('iris'):   # manga: ink only, except parts that keep their colour
+            q = (C.max(2) - C.min(2)) / np.maximum(C.max(2), 1); s = ss(.18, .34, blur(q, 1.2))[..., None] if id.startswith('hair') else 0; C = lum(C)[..., None] * (1 - s) + C * s
+        im = np.dstack([C, a * 255]).clip(0, 255).round().astype(np.uint8); Image.fromarray(im[y0:y1, x0:x1], 'RGBA').save(f'{out}/{id}.webp', quality=93, method=5, exact=True); L[id] = dict(x=int(x0 + ox), y=int(y0 + oy), w=int(x1 - x0), h=int(y1 - y0), **k)
+    # front hair, charms
+    CF, aF = key(F0); aF = aF * blur(big(aF > .3, 120).astype(np.float32), .6).clip(0, 1) ** .5; lab, _ = ndi.label(aF > .25); gone = np.zeros((H, W), np.float32)
+    for q in c.get('charms', []):
+        x, y = q['seed']; i = lab[y, x]; assert i, f'charm seed {q} is not on the drawing'; m = blur(ndi.binary_dilation(lab == i, iterations=2).astype(np.float32), .5).clip(0, 1); add(q['id'], CF, aF * m, base='drop', c=[q['pivot'][0] + ox, q['pivot'][1] + oy], sw=q.get('sw', .16)); gone = np.maximum(gone, m)
+    aF = aF * (1 - gone); CM, aM = key(M); solid = ndi.binary_erosion(aF > .95, iterations=2); ok = solid & (aM > .97) & (np.abs(CF - M).max(2) < 60); Ct = tone(CF, M, ok, 9); sim = 1 - ss(18, 44, blur(np.abs(Ct - M).max(2), 2)); w = blur(ndi.binary_erosion(solid, iterations=1).astype(np.float32), 1.2) * sim * (aM > .97); CH = edges(Ct * (1 - w[..., None]) + M * w[..., None], aF)
+    mL, mR = poly(c['sideL'], 1), poly(c['sideR'], 1); er = lambda m: ndi.grey_erosion(m, size=(11, 11)); t0, t1 = c.get('topSplit', [222, 250])
+    add('hair_sideL', CH, aF * mL); add('hair_sideR', CH, aF * mR); add('hair_bangs', CH, aF * np.clip(1 - er(mL) - er(mR), 0, 1) * ss(t0, t0 + 4, YY), y0=t0 + oy + 14); add('hair_top', CH, aF * (1 - ss(t0 + 14, t1, YY)))
+    # back hair
+    CB, aB = key(B0); vis = (aB > .97) & (aF < .02) & (aM > .97) & (np.abs(CB - M).max(2) < 60); CB = edges(tone(CB, M, vis, 16), aB); cx = 637 - ox
+    if c.get('backFit', True): k = .915 + .085 * ss(230, 460, YY); s = YY - 16 * (1 - ss(60, 320, YY)); mx, my = ((XX - cx) / k + cx).astype(np.float32), s.astype(np.float32); CB, aB = cv2.remap(CB, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), cv2.remap(aB, mx, my, cv2.INTER_LINEAR, borderValue=0)
+    if c.get('backFade'): f0, f1 = c['backFade']; aB = aB * (1 - ss(f0, f1, YY)) * ss(0, 110, XX) * ss(0, 110, W - 1 - XX)   # the long-hair layer continues from here
+    add('hair_back', CB, aB)
+    # face
+    CE, aE = key(E); le = lum(CE); jy = c['jawTop']; jq, jn, jo = snap(c['jaw'], E, jy, (cx, y0)); rep['jaw'] = round(float(np.abs(jo).max()), 1); jc, jw = c['jawline']; mj = poly(jq + jn * jw, .4); mi = poly(jq - jn * c.get('inset', 3.2), 0) > .5
+    lids = ((c['UL'], c['LL']), (c['UR'], c['LR'])); op = [poly(U + Q[::-1], .5) for U, Q in lids]; lashes = []; iris = []; skin = float(np.median(le[(aE > .99) & (op[0] + op[1] < .01) & (le > 150)])); hi, lo = c.get('lash', [skin * .84, skin * .38])
+    for i, (U, Q) in enumerate(lids):
+        x0, y0, x1, y1 = c['eyebox'][i]; k = c['lashJoin'][i]; B = [tuple(p) for p in c['lashLow'][i]]; U = [tuple(p) for p in U]; Q = [tuple(p) for p in Q]
+        P = ([(x0, y0), (x1, y0), (x1, U[-1][1] + 3)] + U[::-1] + Q[1:k + 1] + B[::-1]) if i == 0 else ([(x1, y0), (x0, y0), (x0, U[0][1] + 3)] + U + Q[::-1][1:len(Q) - k] + B[::-1])
+        a = np.clip((hi - le) / (hi - lo), 0, 1) * poly(P, .45); core = big(ndi.binary_closing(a > .55, iterations=1), 90); a = a * blur(ndi.binary_dilation(core, iterations=2).astype(np.float32), .6).clip(0, 1); lashes.append(a); iris.append(c['iris'][i] if c.get('iris') else fit_iris(CE, op[i], i))
+    rep['iris'] = iris; la = np.maximum(*lashes); m = np.zeros((H, W), np.float32)
+    for b in c['eyebox'] + c['brow'] + c['crease'] + [c['nose'], c['mouthbox']]: m = np.maximum(m, rect(b, 2))
+    for i, (U, Q) in enumerate(lids): m = np.maximum(m, (blur(np.maximum(lashes[i], op[i]), 4) > .02).astype(np.float32)); m = np.maximum(m, poly([(x, y - 3) for x, y in Q] + [(x, y + 12) for x, y in Q[::-1]], 2))
+    m = np.clip(m * 1.6, 0, 1); inn = ndi.grey_erosion(mj * (aE > .98), size=(9, 9)); base = fill(np.where((inn > .5)[..., None], CE, fill(CE, 1 - inn)), m); base = np.where((inn > .5)[..., None], base, CE)
+    diff = np.abs(CE - base).max(2); low = ss(jy - 6, jy + 6, YY); face = aE * mj * (1 - low) + mj * low; j = ndi.distance_transform_edt(~mi, return_distances=False, return_indices=True); base = base * (1 - low[..., None]) + np.where(mi[..., None], base, blur(base[j[0], j[1]], 1.2)) * low[..., None]; jl = jq[jq[:, 1] > jy - 2]; jl = jl[np.argsort(np.unwrap(np.arctan2(jl[:, 0] - cx, -(jl[:, 1] - c['mouthbox'][1]))))] if False else jl; ln = stroke(jl, jw * 1.5)[..., None] * low[..., None] * .95; FC = base.copy()
+    for U, Q in lids: z = poly([(x, y + 1.0) for x, y in Q] + [(x + (x - Q[len(Q) // 2][0]) * .12, y + c.get('lowLash', 9.5)) for x, y in Q[::-1]], 1.0) * (1 - np.clip(blur(la, 1) * 3, 0, 1)); FC = FC * (1 - z[..., None]) + CE * z[..., None]
+    FC = FC * (1 - ln) + np.array(jc, np.float32) * ln; add('face', FC, face)
+    # ears, with the earrings painted out
+    e0, e1 = c['ears']; ear = aE * (1 - mj) * (YY > e0) * (YY < e1); EC = CE
+    if gone.max() > 0: gm = (ndi.binary_dilation(gone > .2, iterations=3)).astype(np.uint8) * 255; EC = cv2.inpaint(CE.clip(0, 255).astype(np.uint8), gm, 6, cv2.INPAINT_TELEA).astype(np.float32); s = blur(((ear > .5) & (gm == 0)).astype(np.float32), 5); ear = np.where(gm > 0, ear * (YY < c.get('lobe', e1)), ear)
+    sk = np.median(CE[(ear > .95) & (le > np.percentile(le[ear > .95], 60))], 0) * (np.array([.965, .90, .89], np.float32) if not mono else .93); el, er_ = ear * (XX < cx), ear * (XX > cx); ext = np.zeros_like(ear)
+    for t in range(2, 36, 2): ext = np.maximum(ext, np.maximum(ndi.shift(el, (-t * .12, t), order=1), ndi.shift(er_, (-t * .12, -t), order=1)))
+    ext = ext * (mj > .02); add('ears', np.where((mj > .02)[..., None], sk, EC), np.maximum(ear, ext))
+    add('nose', CE, ss(3, 13, diff) * rect(c['nose'], 1))
+    # blush
+    by = (c['LL'][len(c['LL']) // 2][1] + 40); bl = np.zeros((H, W), np.float32); bc = c.get('blush', [246, 120, 116])
+    for X0 in (np.mean([p[0] for p in c['UL']]) - 14, np.mean([p[0] for p in c['UR']]) + 14): bl = np.maximum(bl, np.exp(-(((XX - X0) / 46) ** 2 + ((YY - by) / 20) ** 2) * 1.5))
+    if mono:   # manga blush = short slanted strokes
+        hs = np.zeros((H, W), np.float32)
+        for X0 in (np.mean([p[0] for p in c['UL']]) - 6, np.mean([p[0] for p in c['UR']]) + 6):
+            for q in range(-3, 4): hs = np.maximum(hs, stroke([(X0 + q * 11 + 5, by - 9), (X0 + q * 11 - 5, by + 9)], 2.0, .5))
+        bl = hs * .8; bc = [70, 66, 68]
+    add('blush', np.ones((H, W, 3), np.float32) * np.array(bc, np.float32), bl * (.62 if not mono else 1) * ndi.grey_erosion(face, size=(5, 5)))
+    # eyes
+    for i, (s, (U, Q)) in enumerate(zip('LR', lids)):
+        up = np.interp(XX[0], [p[0] for p in U], [p[1] for p in U]); d = YY - up[None, :]; w0, w1, d0, d1 = c['white']; sh = (1 - ss(d0, d1, d))[..., None]
+        add('white' + s, np.ones((H, W, 3), np.float32) * np.array(w0, np.float32) * (1 - sh) + np.array(w1, np.float32) * sh, poly([(x, y - 14) for x, y in U] + Q[::-1], .7) * np.maximum(poly([(x, y - 1.5) for x, y in U] + Q[::-1], .6), ndi.grey_erosion(lashes[i], size=(3, 3))))
+        ex, ey, rx, ry = iris[i]; e = (np.abs((XX - ex) / rx) ** 2.15 + np.abs((YY - ey) / ry) ** 2.15) ** (1 / 2.15); ic = CE.copy(); shade = blur(((op[i] > .9) & (lashes[i] < .05)).astype(np.float32), .8)
+        rimdark = (e > .82) & (e < 1.0) & (op[i] > .97) & (le < 130) & (lashes[i] < .05); edge = np.median(CE[rimdark], 0) if rimdark.sum() > 20 else np.array([40, 20, 20], np.float32)
+        bad = (e < 1.06) & ((op[i] < .9) | (lashes[i] > .08) | (d < 2.2)) | (e > .97); j = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); ic = np.where(bad[..., None], ic[j[0], j[1]], ic)
+        td = c.get('topShade', .55); t = ((1 - ss(ey - ry * .55, ey - ry * .1, YY)) * td * (op[i] < .9))[..., None]; ic = ic * (1 - t) + edge * t; rim = ss(.86, .97, e)[..., None] * .92; ic = ic * (1 - rim) + edge * rim; add('iris' + s, ic, 1 - ss(.975, 1.03, e))
+        q = lashes[i]; so = (q > .85).astype(np.float32); f = blur(CE * so[..., None], 2.2) / np.maximum(blur(so, 2.2), 1e-3)[..., None]; j = ndi.distance_transform_edt(blur(so, 2.2) < .02, return_distances=False, return_indices=True); f = f[j[0], j[1]]; k = ss(.6, .95, q)[..., None]; add('lash' + s, CE * k + f * (1 - k), q)
+        br = rect(c['brow'][i], 1); a = ss(8, 34, blur(lum(base) - le, .5)) * br * (1 - np.clip(blur(q, 1) * 2, 0, 1)); lb, n = ndi.label(a > .5); sz = ndi.sum(a, lb, range(1, n + 1)); bm = lb == 1 + int(np.argmax(sz)); a = a * blur(ndi.binary_dilation(bm, iterations=2).astype(np.float32), .6).clip(0, 1); j = ndi.distance_transform_edt(a < .8, return_distances=False, return_indices=True); bc_ = np.where((a < .8)[..., None], blur(CE * (a >= .8)[..., None], 1.5) / np.maximum(blur((a >= .8).astype(np.float32), 1.5), 1e-3)[..., None], CE); bc_ = np.where((blur((a >= .8).astype(np.float32), 1.5) < .02)[..., None], CE[j[0], j[1]], bc_); add('brow' + s, bc_, a * (1 - c.get('browHair', .72) * np.clip(blur(aF, 1.2), 0, 1)))
+        near = blur(ndi.binary_dilation((q > .12) | bm, iterations=2).astype(np.float32), .6); add('crease' + s, CE, ss(5, 20, diff) * rect(c['crease'][i], 2) * (1 - np.clip(near * 1.3, 0, 1)) * (1 - np.clip(blur(op[i], 1) * 3, 0, 1)) * (1 - ss(-6, -2, d)))
+    # shadow of the fringe on the face
+    q = aF * (YY < c['UL'][0][1] + 90); sh = np.zeros((H, W), np.float32)
+    for ddx, dy in ((3, 6), (-3, 6), (0, 7)): sh = np.maximum(sh, ndi.shift(q, (dy, ddx), order=1))
+    col, al = c['shade']; add('shade', np.ones((H, W, 3), np.float32) * np.array(col, np.float32), blur(sh, .8) * ndi.grey_erosion(face, size=(3, 3)) * al)
+    # closed eyes, taken from the laughing drawing and straightened along their own arc
+    G = g('laugh'); hm2 = cv2.dilate((aF > .35).astype(np.uint8), np.ones((3, 3))); LW, LH, MID = 480, 176, 96; got = {}
+    for i, s in enumerate('LR'):
+        x0, y0, x1, y1 = c['laugh'][i]; C = G[y0:y1, x0:x1]; gg = C.mean(2); sk2 = float(np.median(gg[gg > np.percentile(gg, 55)])); dk = np.percentile(gg, 1.5); a = np.clip((sk2 - 10 - gg) / (sk2 - dk - 24), 0, 1) * (1 - hm2[y0:y1, x0:x1]); n, lb, st, ce = cv2.connectedComponentsWithStats((a > .5).astype(np.uint8), connectivity=8); b = max(range(1, n), key=lambda i: st[i, 4]); mm = lb == b; a = a * cv2.dilate(mm.astype(np.uint8), np.ones((3, 3)), iterations=2)
+        xs = np.where(mm.any(0))[0]; xa, xb = xs[0], xs[-1]; lowp = np.array([np.where(mm[:, x])[0][-1] for x in xs], np.float32); w_ = np.ones(len(xs)); u = (xs - xa) / (xb - xa) * 2 - 1
+        for _ in range(8): pf = np.polyfit(u, lowp, 3, w=w_); r = lowp - np.polyval(pf, u); w_ = np.where(r > 1, .12, np.where(r < -3, .3, 1))
+        sc = (LW * .93) / (xb - xa); X = (np.arange(LW) - LW * .035) / sc + xa; U_ = np.clip((X - xa) / (xb - xa) * 2 - 1, -1, 1); bs = np.polyval(pf, U_); Yy = ((np.arange(LH)[:, None] - MID) / sc + bs[None]).astype(np.float32); mx = np.repeat(X[None], LH, 0).astype(np.float32); A = cv2.remap(a.astype(np.float32), mx, Yy, cv2.INTER_CUBIC, borderValue=0).clip(0, 1); A = np.clip((cv2.GaussianBlur(A, (0, 0), 1.6) - .06) / .88, 0, 1)
+        k = (mm & (a > .8)).astype(np.float32)[..., None]; num, den = cv2.GaussianBlur(C * k, (0, 0), 2.2), cv2.GaussianBlur(k[..., 0], (0, 0), 2.2)[..., None]; cl = np.where(den > .02, num / np.maximum(den, 1e-3), C[mm].mean(0)); cl = np.dstack([cv2.remap(cl[..., t].astype(np.float32), mx, Yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for t in range(3)])
+        got[s] = Image.fromarray(np.dstack([cl, A * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA'); rep['lid' + s] = [int(xa + x0), int(xb + x0)]
+    if c.get('lidMirror'): a, b = c['lidMirror']; got[b] = got[a].transpose(Image.FLIP_LEFT_RIGHT)
+    for s in 'LR': got[s].save(f'{out}/lid{s}.webp', quality=94, method=5, exact=True)
+    li = np.median(CE[la > .9], 0); sx = lambda P: [[round(x + ox, 1), round(y + oy, 1)] for x, y in P]; eyes = {s: dict(U=sx(U), L=sx(Q), cx=round(iris[i][0] + ox, 2), cy=round(iris[i][1] + oy, 2), rx=iris[i][2], ry=iris[i][3]) for i, (s, (U, Q)) in enumerate(zip('LR', lids))}
+    brow = {s: [round((c['brow'][i][0] + c['brow'][i][2]) / 2 + ox, 1), round((c['brow'][i][2] - c['brow'][i][0]) * .31, 1)] for i, s in enumerate('LR')}
+    json.dump(dict(layers=L, line='rgb(%d,%d,%d)' % tuple(li), eyes=eyes, brow=brow, top=min(L['hair_top']['y'], L['hair_back']['y']) + 6), open(f'{out}/head.json', 'w'), ensure_ascii=False)
+    return rep
+if __name__ == '__main__':
+    r = json.load(open(sys.argv[1], encoding='utf-8')); OUT = os.path.abspath(sys.argv[2]); os.chdir(r.get('dir') or '.'); print(r['id'], json.dumps(build(r['head'], OUT), ensure_ascii=False))

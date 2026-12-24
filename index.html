@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stellae Live</title>
+<meta name="description" content="Open-source Live2D-style characters that act while your AI talks: face, gestures, voice, lips and camera, from one line of text.">
+<meta property="og:title" content="Stellae Live"><meta property="og:description" content="Turn one illustration into a character that acts while your AI talks. Open source."><meta property="og:image" content="https://rloyd.github.io/stellae-live/docs/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://rloyd.github.io/stellae-live/">
+<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="src/app.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="https://stellae.world" target="_blank" rel="noopener"><img src="assets/logo.svg" alt=""><b>Stellae Live</b></a>
+  <span class="tag" data-t="tag"></span><i></i>
+  <button id="brain" class="pill" aria-haspopup="true"><s></s><span></span></button>
+  <button id="lang" class="pill">中文</button>
+  <a class="pill" href="https://github.com/Rloyd/stellae-live" target="_blank" rel="noopener">GitHub</a>
+</header>
+<main>
+  <aside id="left">
+    <h3 data-t="characters"></h3><div id="chars"></div>
+    <div id="looks"></div>
+    <div class="grow"></div>
+    <button id="make" class="wide dark" data-t="make"></button>
+    <div class="two"><button id="imp" class="wide" data-t="import"></button><button id="exp" class="wide" data-t="export"></button></div>
+    <input id="file" type="file" accept=".zip" hidden>
+  </aside>
+  <section id="stage">
+    <canvas id="cv"></canvas>
+    <div id="who"><b></b><span></span><small></small></div>
+    <div id="tools"><div class="seg" id="shots"></div><button id="auto" class="pill on" data-t="auto"></button><button id="mesh" class="pill" data-t="mesh"></button><button id="snd" class="pill"></button></div>
+    <div id="cap" aria-live="polite"></div>
+    <form id="ask"><button type="button" id="mic" aria-label="Speak" hidden><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0M12 18v3"/></svg></button><input id="msg" autocomplete="off" maxlength="600"><button id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form>
+    <div id="hints"></div>
+    <div id="load"><p></p><div><i></i></div></div><div id="drop" data-t="drop"></div>
+  </section>
+  <aside id="right">
+    <div class="seg" id="tabs"><button data-p="link" class="on" data-t="t_link"></button><button data-p="rig" data-t="t_rig"></button><button data-p="layers" data-t="t_layers"></button></div>
+    <div id="link" class="page on"><p class="lead" data-t="lead"></p><div id="log"></div><h3 data-t="live"></h3><div id="meters"></div><h3><span data-t="memory"></span><button id="forget" data-t="forget"></button></h3><div id="mem"></div></div>
+    <div id="rig" class="page"></div>
+    <div id="layers" class="page"></div>
+  </aside>
+</main>
+<button id="sheet" class="pill" data-t="panel"></button>
+<div id="menu" hidden></div><dialog id="dlg"></dialog><div id="toast"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

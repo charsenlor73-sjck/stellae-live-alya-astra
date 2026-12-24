@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf8><style>html,body{margin:0;background:#7a8197}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script type=module>import {Rig} from '../src/rig.js';import {character,look} from '../src/character.js';
+const q=new URLSearchParams(location.search);try{const ch=await character(q.get('c'),'../characters/'),k=await look(ch,q.get('l'));c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;const r=new Rig(c,k.data,k.images);r.shot(q.get('s')||'full',{cut:true});r.pre?.();
+window.XL={ready:true,rig:r,frame(dt){r.step(dt);r.render()}};for(let i=0;i<60;i++)XL.frame(1/60)}catch(e){window.XERR=e.stack}</script>

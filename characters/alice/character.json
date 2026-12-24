@@ -1,0 +1,645 @@
+{
+ "format": "stellae-character/1",
+ "id": "alice",
+ "name": {
+  "en": "Alice",
+  "zh": "爱丽丝"
+ },
+ "role": {
+  "en": "Back from Wonderland",
+  "zh": "仙境归来"
+ },
+ "tagline": {
+  "en": "All grown up, and still following rabbits.",
+  "zh": "长大了，还是会跟着兔子走。"
+ },
+ "credit": {
+  "en": "Original design, after Lewis Carroll's classic",
+  "zh": "原创造型，取自刘易斯·卡罗尔的经典"
+ },
+ "color": "#4f8fdc",
+ "persona": {
+  "en": "You are Alice from Lewis Carroll's classic, now a grown woman who keeps a small shop of curious things. You are polite, curious and quietly fearless. You ask odd questions that turn out to be the right ones, enjoy nonsense and wordplay, and carry a pocket watch that is always slightly wrong. You sometimes mention the Hatter, the Cat and the Rabbit as old acquaintances.",
+  "zh": "你是刘易斯·卡罗尔笔下的爱丽丝，如今已经长大，开着一间卖稀奇小物的店。你有礼貌、好奇，安静但什么都敢试。你常问些古怪的问题，最后发现问到了点子上。你喜欢胡话和文字游戏，随身带一只总是差一点的怀表，偶尔会提起疯帽子、柴郡猫和白兔这些老朋友。"
+ },
+ "greeting": {
+  "en": "[surprised 0.6 tilt] Oh! You came through the right door. [smile 0.8 wave] Most people pick the small one.",
+  "zh": "[surprised 0.6 tilt] 呀，你走对门了。[smile 0.8 wave] 大多数人都会选那扇小的。"
+ },
+ "hints": {
+  "en": [
+   "What time is it?",
+   "I feel a bit lost lately.",
+   "Tell me something impossible."
+  ],
+  "zh": [
+   "现在几点了？",
+   "我最近有点迷茫。",
+   "讲一件不可能的事。"
+  ]
+ },
+ "samples": {
+  "en": [
+   {
+    "on": "time|clock|watch|late",
+    "say": "[thinking 0.7] Let me see. [happy 0.8 talk] My watch says Tuesday, which is quite close for a watch. [smile 0.7 tilt] Are you late for something, or early for something nicer?"
+   },
+   {
+    "on": "lost|direction|confus|sad",
+    "say": "[tender 0.9 lean] I was lost for a whole afternoon once. [thinking 0.7 away] A cat told me any road will do if you don't mind where you end up. [tender 0.9 talk] So, tell me. Where would you mind missing?"
+   },
+   {
+    "on": "impossible|story|wonder",
+    "say": "[happy 0.8 bounce] I once had tea at the same minute for a year! [proud 0.7 gaze] The cake never ran out. [smile 0.8 tilt] Your turn. Six before breakfast, if you please."
+   },
+   {
+    "on": "hi|hello|hey",
+    "say": "[smile 0.8 wave] Hello! [listening 0.7 tilt] Curious or curiouser today?"
+   },
+   {
+    "say": "[thinking 0.8 tilt] How curious. [smile 0.8 lean] And what did it look like upside down?"
+   },
+   {
+    "say": "[happy 0.7 nod] I shall put that in a jar and label it. [smile 0.7 gaze] Go on."
+   }
+  ],
+  "zh": [
+   {
+    "on": "几点|时间|表|迟到",
+    "say": "[thinking 0.7] 我看看啊。[happy 0.8 talk] 我的怀表说是星期二，对一只表来说已经很准了。[smile 0.7 tilt] 你是要迟到了，还是早到了更好的地方？"
+   },
+   {
+    "on": "迷茫|迷路|难过|不知道|方向",
+    "say": "[tender 0.9 lean] 我也迷过一整个下午的路。[thinking 0.7 away] 有只猫说，不在乎去哪儿，走哪条都行。[tender 0.9 talk] 那你告诉我，哪个地方错过了会可惜？"
+   },
+   {
+    "on": "不可能|故事|仙境|有趣",
+    "say": "[happy 0.8 bounce] 我在同一分钟里喝了一整年的茶！[proud 0.7 gaze] 蛋糕怎么吃都吃不完。[smile 0.8 tilt] 该你了，早饭前要讲六件哦。"
+   },
+   {
+    "on": "你好|嗨|在吗|早|晚上好",
+    "say": "[smile 0.8 wave] 你好呀！[listening 0.7 tilt] 今天是有点好奇，还是非常好奇？"
+   },
+   {
+    "say": "[thinking 0.8 tilt] 真奇怪呀。[smile 0.8 lean] 那把它倒过来看，是什么样子？"
+   },
+   {
+    "say": "[happy 0.7 nod] 我要把这句话装进罐子，贴上标签。[smile 0.7 gaze] 接着说。"
+   }
+  ]
+ },
+ "voice": {
+  "doubao": {
+   "zh": "zh_female_qingxinnvsheng_uranus_bigtts",
+   "en": "zh_female_yingyujiaoxue_uranus_bigtts"
+  },
+  "manner": "好奇天真，像在讲童话",
+  "say": {
+   "zh": "Tingting",
+   "en": "Samantha"
+  },
+  "pitch": 1.16,
+  "rate": 1
+ },
+ "head": {
+  "line": "rgb(97,45,36)",
+  "eyes": {
+   "L": {
+    "U": [
+     [
+      503,
+      443
+     ],
+     [
+      509,
+      440
+     ],
+     [
+      516,
+      437
+     ],
+     [
+      525,
+      435
+     ],
+     [
+      535,
+      434
+     ],
+     [
+      545,
+      434.5
+     ],
+     [
+      555,
+      436.5
+     ],
+     [
+      565,
+      439.5
+     ],
+     [
+      574,
+      443.5
+     ],
+     [
+      582,
+      448
+     ],
+     [
+      590,
+      452
+     ],
+     [
+      594,
+      454.5
+     ]
+    ],
+    "L": [
+     [
+      503,
+      443
+     ],
+     [
+      505,
+      450
+     ],
+     [
+      509,
+      457.5
+     ],
+     [
+      515,
+      464.5
+     ],
+     [
+      522,
+      470.5
+     ],
+     [
+      530,
+      473.3
+     ],
+     [
+      540,
+      475
+     ],
+     [
+      550,
+      475.5
+     ],
+     [
+      561,
+      474.5
+     ],
+     [
+      571,
+      472.5
+     ],
+     [
+      581,
+      469
+     ],
+     [
+      589,
+      463
+     ],
+     [
+      594,
+      454.5
+     ]
+    ],
+    "cx": 551,
+    "cy": 447.5,
+    "rx": 26.2,
+    "ry": 27.3
+   },
+   "R": {
+    "U": [
+     [
+      685,
+      452
+     ],
+     [
+      691,
+      448
+     ],
+     [
+      699,
+      443
+     ],
+     [
+      708,
+      438.5
+     ],
+     [
+      718,
+      435.5
+     ],
+     [
+      728,
+      434
+     ],
+     [
+      738,
+      433.5
+     ],
+     [
+      748,
+      434.5
+     ],
+     [
+      757,
+      437
+     ],
+     [
+      765,
+      440
+     ],
+     [
+      771.5,
+      443
+     ]
+    ],
+    "L": [
+     [
+      685,
+      452
+     ],
+     [
+      689,
+      461
+     ],
+     [
+      695,
+      468
+     ],
+     [
+      702,
+      472
+     ],
+     [
+      711,
+      474
+     ],
+     [
+      721,
+      475
+     ],
+     [
+      731,
+      475.3
+     ],
+     [
+      741,
+      474.5
+     ],
+     [
+      750,
+      472
+     ],
+     [
+      758,
+      467
+     ],
+     [
+      765,
+      458
+     ],
+     [
+      769,
+      451
+     ],
+     [
+      771.5,
+      443
+     ]
+    ],
+    "cx": 723.5,
+    "cy": 447,
+    "rx": 26.3,
+    "ry": 27.5
+   }
+  },
+  "brow": {
+   "L": [
+    532.0,
+    46.5
+   ],
+   "R": [
+    737.0,
+    43.4
+   ]
+  },
+  "top": 10,
+  "back": [
+   {
+    "id": "hair_back",
+    "src": "head/hair_back.webp",
+    "x": 13,
+    "y": 75,
+    "w": 1242,
+    "h": 1081
+   }
+  ],
+  "front": [
+   {
+    "id": "ears",
+    "src": "head/ears.webp",
+    "x": 429,
+    "y": 412,
+    "w": 408,
+    "h": 127
+   },
+   {
+    "id": "face",
+    "src": "head/face.webp",
+    "x": 427,
+    "y": 121,
+    "w": 409,
+    "h": 522
+   },
+   {
+    "id": "blush",
+    "src": "head/blush.webp",
+    "x": 479,
+    "y": 480,
+    "w": 310,
+    "h": 71
+   },
+   {
+    "id": "nose",
+    "src": "head/nose.webp",
+    "x": 623,
+    "y": 491,
+    "w": 34,
+    "h": 40
+   },
+   {
+    "id": "whiteL",
+    "src": "head/whiteL.webp",
+    "x": 499,
+    "y": 418,
+    "w": 99,
+    "h": 62
+   },
+   {
+    "id": "whiteR",
+    "src": "head/whiteR.webp",
+    "x": 681,
+    "y": 417,
+    "w": 95,
+    "h": 62
+   },
+   {
+    "id": "irisL",
+    "src": "head/irisL.webp",
+    "x": 522,
+    "y": 417,
+    "w": 59,
+    "h": 62
+   },
+   {
+    "id": "irisR",
+    "src": "head/irisR.webp",
+    "x": 694,
+    "y": 416,
+    "w": 60,
+    "h": 63
+   },
+   {
+    "id": "creaseL",
+    "src": "head/creaseL.webp",
+    "x": 470,
+    "y": 400,
+    "w": 134,
+    "h": 49
+   },
+   {
+    "id": "lashL",
+    "src": "head/lashL.webp",
+    "x": 458,
+    "y": 410,
+    "w": 138,
+    "h": 53
+   },
+   {
+    "id": "creaseR",
+    "src": "head/creaseR.webp",
+    "x": 672,
+    "y": 398,
+    "w": 139,
+    "h": 51
+   },
+   {
+    "id": "lashR",
+    "src": "head/lashR.webp",
+    "x": 680,
+    "y": 409,
+    "w": 131,
+    "h": 54
+   },
+   {
+    "id": "shade",
+    "src": "head/shade.webp",
+    "x": 428,
+    "y": 122,
+    "w": 407,
+    "h": 420
+   },
+   {
+    "id": "hair_sideL",
+    "src": "head/hair_sideL.webp",
+    "x": 241,
+    "y": 248,
+    "w": 318,
+    "h": 638
+   },
+   {
+    "id": "hair_sideR",
+    "src": "head/hair_sideR.webp",
+    "x": 719,
+    "y": 248,
+    "w": 308,
+    "h": 638
+   },
+   {
+    "id": "hair_bangs",
+    "src": "head/hair_bangs.webp",
+    "x": 236,
+    "y": 211,
+    "w": 797,
+    "h": 250,
+    "y0": 227
+   },
+   {
+    "id": "hair_top",
+    "src": "head/hair_top.webp",
+    "x": 239,
+    "y": 4,
+    "w": 790,
+    "h": 240
+   },
+   {
+    "id": "browL",
+    "src": "head/browL.webp",
+    "x": 463,
+    "y": 374,
+    "w": 142,
+    "h": 32
+   },
+   {
+    "id": "browR",
+    "src": "head/browR.webp",
+    "x": 668,
+    "y": 374,
+    "w": 135,
+    "h": 32
+   }
+  ],
+  "lids": {
+   "lidL": "head/lidL.webp",
+   "lidR": "head/lidR.webp"
+  }
+ },
+ "looks": [
+  {
+   "id": "main",
+   "name": {
+    "en": "Tea Party",
+    "zh": "下午茶裙"
+   },
+   "layers": [
+    {
+     "id": "long",
+     "base": "long",
+     "src": "looks/main/long.webp",
+     "x": -501.43,
+     "y": 71.26,
+     "w": 2268.14,
+     "h": 2143.72,
+     "top": 330
+    },
+    {
+     "id": "armL",
+     "base": "arm",
+     "src": "looks/main/armL.webp",
+     "x": -271.0,
+     "y": 753.0,
+     "w": 686.0,
+     "h": 1341.0,
+     "side": "L"
+    },
+    {
+     "id": "armR",
+     "base": "arm",
+     "src": "looks/main/armR.webp",
+     "x": 851.0,
+     "y": 755.0,
+     "w": 680.0,
+     "h": 1337.0,
+     "side": "R"
+    },
+    {
+     "id": "arm_wave",
+     "base": "arm",
+     "src": "looks/main/arm_wave.webp",
+     "x": 866.62,
+     "y": 743.78,
+     "w": 691.74,
+     "h": 753.11,
+     "side": "R",
+     "pose": "wave",
+     "el": [
+      1117.9,
+      1426.4
+     ],
+     "hand": [
+      1508.2,
+      785.6
+     ]
+    },
+    {
+     "id": "arm_talk",
+     "base": "arm",
+     "src": "looks/main/arm_talk.webp",
+     "x": -617.28,
+     "y": 866.51,
+     "w": 1004.14,
+     "h": 669.43,
+     "side": "L",
+     "pose": "talk",
+     "el": [
+      108.0,
+      1473.8
+     ],
+     "hand": [
+      -572.6,
+      1201.2
+     ]
+    },
+    {
+     "id": "body_full",
+     "base": "bodyF",
+     "src": "looks/main/body_full.webp",
+     "x": -92.89,
+     "y": 1045.02,
+     "w": 1444.85,
+     "h": 2951.06
+    },
+    {
+     "id": "body_bust",
+     "base": "bodyF",
+     "src": "looks/main/body_bust.webp",
+     "x": 146.0,
+     "y": 483.0,
+     "w": 977.0,
+     "h": 749.0
+    }
+   ],
+   "F": {
+    "map": {
+     "file": "looks/main/weights.png",
+     "x": -793.0,
+     "y": -146.0,
+     "w": 2856.2,
+     "h": 4284.3
+    },
+    "foot": 3982.1,
+    "hip": 1779,
+    "waist": 1374,
+    "hem": 2445.2,
+    "L": {
+     "sh": [
+      374.8,
+      799.6
+     ],
+     "el": [
+      133.0,
+      1441.1
+     ],
+     "hand": [
+      -205.9,
+      2082.6
+     ],
+     "free": true
+    },
+    "R": {
+     "sh": [
+      889.9,
+      799.6
+     ],
+     "el": [
+      1121.8,
+      1441.1
+     ],
+     "hand": [
+      1469.1,
+      2082.6
+     ],
+     "free": true
+    }
+   }
+  }
+ ]
+}

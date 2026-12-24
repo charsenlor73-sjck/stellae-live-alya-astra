@@ -1,0 +1,16 @@
+{
+  "name": "stellae-live",
+  "version": "0.1.0",
+  "description": "Turn one illustration into a Live2D-style character that talks with your AI, in full body or close-up.",
+  "type": "module",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://rloyd.github.io/stellae-live/",
+  "repository": { "type": "git", "url": "git+https://github.com/Rloyd/stellae-live.git" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node bridge/server.mjs",
+    "test": "node --test tests/parser.test.mjs"
+  },
+  "optionalDependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}
