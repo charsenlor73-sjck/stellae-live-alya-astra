@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/cover.jpg" alt="Stellae Live: five illustrated characters that move and talk" width="100%"></p>
+<p align="center"><img src="docs/demo.webp" alt="Four characters answer the same question. The one who is speaking moves, blushes and looks away." width="100%"><br><sub>Real replies from GPT-6 Astra. The tag in front of each sentence moves the character. Waiting time cut.</sub></p>
 
 <h1 align="center">Stellae Live</h1>
 <p align="center"><b>Turn one illustration into a character that moves, feels and talks with your AI.</b><br>

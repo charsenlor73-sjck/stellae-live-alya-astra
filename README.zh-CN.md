@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/cover.jpg" alt="Stellae Live：五位会动、会说话的角色" width="100%"></p>
+<p align="center"><img src="docs/demo.webp" alt="四位角色回答同一个问题，说话的那位会动、会脸红、会移开目光" width="100%"><br><sub>真实回答来自 GPT-6 Astra。每句话前面的标签带动角色。等待时间已剪短。</sub></p>
 
 <h1 align="center">Stellae Live</h1>
 <p align="center"><b>把一张立绘，变成会动、有表情、能和你的 AI 对话的角色。</b><br>
