@@ -5,7 +5,7 @@ const T = {
   t_link: ['Live link', '联动'], t_rig: ['Rig', '动作'], t_layers: ['Layers', '图层'], lead: ['Every sentence arrives with a tag. The tag drives face, body, voice and camera.', '模型每说一句，都带一个标签。标签同时驱动表情、动作、声音和镜头。'], live: ['Live parameters', '实时参数'], memory: ['Memory (this device only)', '记忆（只存在这台设备）'], forget: ['Clear', '清空'], panel: ['Live link', '联动面板'],
   full: ['Full', '全身'], half: ['Bust', '半身'], face: ['Face', '特写'], von: ['Voice on', '声音开'], voff: ['Voice off', '声音关'], ask: ['Say something to {n}…', '和{n}说点什么…'], load: ['Loading {n}', '正在加载{n}'], think: ['Thinking…', '在想…'], offline: ['Sample lines', '预设台词'], nomem: ['Nothing yet. Tell me something about you.', '还没有，跟我说说你自己吧。'],
   emotions: ['Emotions', '表情'], gestures: ['Gestures', '动作'], params: ['Parameters', '参数'], reset: ['Reset', '复位'], f_face: ['Face', '表情'], f_body: ['Body', '动作'], f_voice: ['Voice', '声音'], f_cam: ['Camera', '镜头'],
-  saved: ['Saved. Bringing packs into the Stellae companion app is in the works (closed beta: stellae.world).', '已导出。角色包正在接入星黎陪伴应用（内测申请：stellae.world）。'], bad: ['This pack cannot be opened: ', '这个角色包打不开：'], err: ['The model did not answer: ', '模型没有回应：'], copied: ['Copied', '已复制'], close: ['Close', '关闭'], copy: ['Copy prompt', '复制提示词'],
+  saved: ['Saved. Bringing packs into the Stellae companion app is in the works (closed beta: stellae.world).', '已导出。角色包正在接入星黎陪伴应用（内测申请：stellae.world）。'], soft: ['Graphics acceleration is off, so the picture is a little softer. Restarting the browser usually brings it back.', '图形加速没有开，画面会稍软。重启浏览器通常就能恢复。'], bad: ['This pack cannot be opened: ', '这个角色包打不开：'], err: ['The model did not answer: ', '模型没有回应：'], copied: ['Copied', '已复制'], close: ['Close', '关闭'], copy: ['Copy prompt', '复制提示词'],
   offnote: ['No model is connected, so {n} plays sample lines. To talk for real, run the bridge on your computer:', '现在没有连接大模型，{n}说的是预设台词。想真正聊天，在你的电脑上运行：'],
 };
 const M = {ParamMouthOpenY: ['Mouth open', '嘴 开合'], ParamMouthForm: ['Mouth shape', '嘴 形状'], ParamBrowLY: ['Brows', '眉毛'], ParamEyeLOpen: ['Eyes', '眼睛'], ParamCheek: ['Blush', '脸红'], ParamAngleX: ['Head turn', '转头'], ParamAngleZ: ['Head tilt', '歪头'], ParamArmR: ['Arm', '手臂'], ParamHairBack: ['Hair', '头发'], ParamHipX: ['Weight', '重心']};
@@ -13,13 +13,16 @@ let lang = store('lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en'), cha
 const brain = new Brain, voice = new Voice; let dir; const cv = $('#cv');
 const toast = (m, ms = 3600) => { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms) };
 
+/* the graphics process can crash while the page is open: draw again when it is back, start over when it is not */
+let shown, lost; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); clearTimeout(lost); lost = setTimeout(() => location.reload(), 4000) }); cv.addEventListener('webglcontextrestored', () => { clearTimeout(lost); if (shown) rig.load(shown.data, shown.images) });
+
 /* ---------- characters ---------- */
 const mem = () => store('mem:' + ch.id) || [], hist = () => store('chat:' + ch.id) || [];
 async function open(c, lookId, quiet) {
   const n = ++busy; dir?.stop(); abort?.abort(); cap(''); const L = $('#load'); L.firstChild.textContent = t('load', {n: c.name[lang]}); const bar = L.querySelector('i'); bar.style.width = '4%'; L.classList.remove('off'); cv.classList.add('off');
   let k; try { k = await look(c, lookId, p => { if (n === busy) bar.style.width = 4 + p * 96 + '%' }) } catch (e) { L.classList.add('off'); return toast(t('bad') + e.message) } if (n !== busy) return;
   const same = ch === c; ch = c; lk = k.id; document.documentElement.style.setProperty('--c', c.color);
-  if (rig) { rig.load(k.data, k.images); rig.shot(base, {cut: true}) } else { rig = new Rig(cv, k.data, k.images); rig.shot(base, {cut: true}); size(); dir = new Director(rig, voice, on); requestAnimationFrame(tick) }
+  if (rig) { rig.load(k.data, k.images); rig.shot(base, {cut: true}) } else { rig = new Rig(cv, k.data, k.images); rig.shot(base, {cut: true}); size(); dir = new Director(rig, voice, on); requestAnimationFrame(tick); if (rig.gl.soft) toast(t('soft'), 6000) } shown = k;
   if (!same) { rig.motions = []; $('#log').replaceChildren(); sys = {}; warm() } if (!c.pack) store('last', [c.id, lk]); rig.setExpr('neutral'); draw(); L.classList.add('off'); cv.classList.remove('off');
   if (!quiet && !same) setTimeout(() => n === busy && say(c.greeting[lang]), 450); else rig.play('bounce');
 }
@@ -100,7 +103,7 @@ $('#make').onclick = () => { const zh = lang === 'zh', d = $('#dlg'), P = zh ? '
   d.replaceChildren(el('h2', {textContent: zh ? '一张图，做出会聊天的角色' : 'One picture in, a talking character out'}), el('p', {textContent: zh ? '请只用你自己画的、生成的，或者拿到授权的形象。' : 'Please only use characters you drew, generated or have permission to use.'}), el('ol', {}, ...S.map((s, i) => el('li', {}, el('div', {}, el('b', {textContent: s[0]}), el('div', {textContent: s[1]}), ...(i === 1 ? [el('pre', {textContent: P})] : []))))), el('div', {className: 'row'}, el('button', {className: 'wide', textContent: t('copy'), onclick: () => navigator.clipboard.writeText(P).then(() => toast(t('copied')))}), el('button', {className: 'wide dark', textContent: t('close'), onclick: () => d.close()}))); d.showModal() };
 
 /* ---------- loop ---------- */
-function size() { const r = $('#stage').getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(2, Math.round(r.width * k)); cv.height = Math.max(2, Math.round(r.height * k)); const m = r.width < 640; rig.pad = [(m ? 52 : 14) / r.height, (m ? 84 : 98) / r.height]; if (rig.cam) rig.shot(rig.shotName, {cut: true}) } new ResizeObserver(() => rig && size()).observe($('#stage'));
+function size() { const r = $('#stage').getBoundingClientRect(), k = rig.gl.soft ? 1 : Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(2, Math.round(r.width * k)); cv.height = Math.max(2, Math.round(r.height * k)); const m = r.width < 640; rig.pad = [(m ? 52 : 14) / r.height, (m ? 84 : 98) / r.height]; if (rig.cam) rig.shot(rig.shotName, {cut: true}) } new ResizeObserver(() => rig && size()).observe($('#stage'));
 let t0 = 0, fr = 0; function frame(dt) { dir.frame(); rig.step(dt); rig.render(); if (fr++ % 3 === 0) meter() } function tick(now) { if (!X.manual) { const dt = Math.min(.05, (now - t0) / 1000 || .016); t0 = now; if (!document.hidden) frame(dt) } requestAnimationFrame(tick) }
 const X = window.stellae = {frame, send, say, open, load, voice, brain, get rig() { return rig }, get dir() { return dir }, get chars() { return chars }, get lang() { return lang }, manual: false};   // handy in the console and for recording
 (async () => {

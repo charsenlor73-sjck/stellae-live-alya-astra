@@ -99,6 +99,7 @@ They are AI characters and say so when someone sincerely asks.
 ## Good to know
 
 - This is a small rig of our own that moves in the Live2D style. It is not a Cubism model and does not read or write `.moc3`. Live2D is a trademark of Live2D Inc.
+- Without WebGL2 (graphics acceleration off, some embedded browsers) the page draws on the processor. It works, a little softer.
 - Characters face the viewer. They turn the head and lean, but do not turn around or walk. One arm can wave and the other can open its palm; fingers do not move one by one.
 - Support for `.stellae.zip` characters in our companion app is **in the works**; it is not there yet. The app is in closed beta, and you can ask for a place at [stellae.world](https://stellae.world).
 
