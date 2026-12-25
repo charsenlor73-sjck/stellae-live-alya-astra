@@ -12,7 +12,7 @@ BG = 'The background is one flat green, #00FF00: no floor, no shadow, no text, n
 BASE = 'Edit picture 1. The canvas and framing stay exactly on top of picture 1.'
 def jobs(p):
     aw = p.get('armwear') or ''; arm = f'hands and {aw}' if aw else 'hands'; behind = p.get('behind', {}); extra = ''.join(f', {behind[k]}' for k in ('wing', 'tail') if behind.get(k)); J = {}
-    top = p['sleeves'] + ' stays on the body, complete' if p.get('armsBehind') else 'The shoulders end in a complete round curve of skin or cloth'; cover = 'Where a sleeve covered the arm, paint the bare arm on up to a full round shoulder' if p.get('armsBehind') else 'The top is a full round shoulder'
+    top = p['sleeves'] + ' stays on the body, complete' if p.get('armsBehind') else 'The shoulders end in a complete round curve of skin or cloth'; cover = 'Where clothes covered the top of the arm, paint the arm on, with its own sleeve if it wears one, up to a full round shoulder' if p.get('armsBehind') else 'The top is a full round shoulder'
     J['bare'] = (['full'], TALL, f'''Layer for an animated character: the whole body without the head. {BASE}
 - Remove the head, face, ears, earrings, all hair (also behind and beside the body), everything worn on the head{extra}. These places become flat green.
 - Paint the neck upward as a clean cylinder of skin with a flat top, up to where the chin was. No chin shadow.
@@ -40,6 +40,11 @@ MUST MATCH PICTURE 2: face shape, eyes, eye colour, brows, hairstyle, hair colou
 The character: {p['who']}
 HAIR: long hair falls behind the shoulders and is cut off naturally by the edges of the picture. Only two short strands beside the face may lie in front. No hair over the eyes or the middle of the cheeks. The top of the head and everything on it is completely inside the picture.
 Cleaner and finer than picture 2, as if its upper part had been drawn again at a larger size.{' Leave out ' + ' and '.join(k + 's' for k in ('wing', 'tail') if behind.get(k)) + '.' if extra else ''} Tasteful clothes, chest covered.''')
+    if p.get('head'): J['bust'] = (['bust_from'], SQUARE, f'''Picture 1 is a character, enlarged from a smaller picture and therefore soft. Draw exactly the same picture again, sharp and clean, with fine smooth lines, as if it had been drawn at this size from the start. The canvas and framing stay exactly on top of picture 1.
+- Head, face, eyes, brows, nose, mouth, hair, ornaments, neck, arms and clothes {SAME} The proportions are meant to be like this: a big head on a small body.
+- The character: {p['who']}
+- Both eyes open and looking at the viewer, closed mouth with a small smile.{' Leave out ' + ' and '.join(k + 's' for k in ('wing', 'tail') if behind.get(k)) + ': where they were, there is hair or flat green.' if extra else ''}
+- The body is cut off by the bottom edge of the picture, as in picture 1.''')
     J['front'] = (['bust'], SQUARE, f'''Layer for an animated character: the front hair. {BASE} Keep only the hair in front of the face and what is worn on the head. Everything else becomes flat green.
 - Keep: {p['front']}.
 - Remove: face, eyes, brows, nose, mouth, neck, body, clothes, visible ears, and the long hair that comes out behind the neck and shoulders.
@@ -88,9 +93,11 @@ Keep the design exactly: face, eyes, hairstyle, hair colour, clothes, colours, o
 - Long hair falls behind the shoulders and spreads beside the body. Only two short strands beside the face. No hair over the chest or the arms."""
 def crops(d, p):   # hair, wings and tail are redrawn from an enlarged crop, which keeps them sharp
     I = Image.open(f'{d}/full.png').convert('RGB'); a = np.asarray(I).astype(int); fg = ~((a[..., 1] - np.maximum(a[..., 0], a[..., 2])) > 60); ys = np.where(fg.any(1))[0]; h0, w0 = fg.shape; t, hgt = ys.min(), ys.max() - ys.min()
+    if p.get('head'):   # a character with proportions of its own (a big head on a small body): the bust is redrawn from a crop instead of being fitted to the template
+        cy = p['head']['chin']; side = int(min(w0, (cy - t) * 1.45)); y0 = max(0, int(t - 10)); x0 = int(max(0, min(w0 - side, p['head'].get('x', w0 / 2) - side / 2))); I.crop((x0, y0, x0 + side, y0 + side)).resize((1254, 1254), Image.LANCZOS).save(f'{d}/bust_from.png'); json.dump(dict(x=x0, y=y0, side=side), open(f'{d}/bust.json', 'w'))
     for k, dflt in (('long', (0, .62)), ('wing', (0, .62)), ('tail', (.18, .86))):
         if not p.get('behind', {}).get(k): continue
-        u, v = p.get('crop', {}).get(k, dflt); y0 = max(0, int(t - 14 + u * hgt)); side = int(min(w0, (v - u) * hgt + 30)); xs = np.where(fg[y0:y0 + side].any(0))[0]; x0 = max(0, min(w0 - side, int((xs.min() + xs.max()) / 2) - side // 2)); I.crop((x0, y0, x0 + side, y0 + side)).resize((1254, 1254), Image.LANCZOS).save(f'{d}/{k}_from.png'); json.dump(dict(x=x0, y=y0, side=side), open(f'{d}/{k}.json', 'w'))
+        u, v = p.get('crop', {}).get(k, dflt); y0 = max(0, int(t - 14 + u * hgt)); side = int((v - u) * hgt + 30); side = side if k in p.get('crop', {}) else min(w0, side); xs = np.where(fg[y0:y0 + side].any(0))[0]; x0 = int((xs.min() + xs.max()) / 2) - side // 2; x0 = max(0, min(w0 - side, x0)) if side <= w0 else x0; Q = Image.new('RGB', (side, side), (0, 255, 0)); Q.paste(I, (-x0, -y0)); Q.resize((1254, 1254), Image.LANCZOS).save(f'{d}/{k}_from.png'); json.dump(dict(x=x0, y=y0, side=side), open(f'{d}/{k}.json', 'w'))
 def main():
     d = os.path.abspath(sys.argv[1]); p = json.load(open(d + '/plan.json', encoding='utf-8')); J = jobs(p) if os.path.exists(d + '/full.png') else {'full': (['art'], TALL, FULL.format(who=p['who']))}
     if 'full' not in J: crops(d, p)

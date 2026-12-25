@@ -4,7 +4,7 @@ Look at the two check pictures. If a line is off, put the right numbers into wor
 How it works: an average anime face (tools/face.json) is stretched until its lines sit on the lines of the drawing."""
 import cv2, json, os, sys, numpy as np
 from scipy import ndimage as ndi, optimize
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from build_head import rd, key, align, lum, blur, W, H
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from build_head import rd, key, align, lum, blur, W, H; import trace as tr
 CURVES = ['UL', 'LL', 'UR', 'LR']; smp = lambda I, x, y: ndi.map_coordinates(I, [np.atleast_1d(y), np.atleast_1d(x)], order=1, mode='nearest')
 def along(P, n):   # n points evenly spaced along a line
     P = np.array(P, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; t = np.linspace(0, d[-1], n); return np.c_[np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1])]
@@ -72,6 +72,24 @@ def body_guess(full, noarm):
     """waist, hips and a rough outline of the legs, taken from an average figure and the outline of the drawing"""
     a = key(full)[1] > .5; b = key(noarm)[1] > .5; ys = np.where(b.any(1))[0]; y0, y1 = ys.min(), ys.max(); h = y1 - y0; w = np.array([b[y].sum() for y in range(b.shape[0])]); g = ndi.gaussian_filter1d(w.astype(float), 4); lo, hi = int(y0 + h * .20), int(y0 + h * .34); waist = lo + int(g[lo:hi].argmin()); cx = float(np.median(np.where(b[waist])[0])); hip = int(waist + h * .10)
     q = lambda P: [[int(cx + x * h), int(y0 + y * h)] for x, y in P]; return dict(waistPx=int(waist), hipPx=hip, legs=[q([(-.098, .52), (-.01, .52), (-.02, .66), (-.045, .85), (-.05, 1.0), (-.13, 1.0), (-.115, .82), (-.11, .64)]), q([(.012, .52), (.098, .52), (.1, .66), (.105, .85), (.125, 1.0), (.045, 1.0), (.04, .82), (.02, .64)])])
+def legs_from(bare, waist, b):
+    "follows both legs from the soles up while each one stands alone, then goes straight on to the hip"
+    a = key(bare)[1] > .5; ys = np.where(a.any(1))[0]; y1 = int(ys.max()); h = y1 - int(ys.min()); cx = float(np.median(np.where(a[waist])[0])); runs = lambda y: [(int(p), int(q)) for p, q in zip(*(lambda e: (e[::2], e[1::2]))(np.flatnonzero(np.diff(np.r_[0, a[y].astype(int), 0])))) if q - p > h * .015]
+    out = []
+    for s in (-1, 1):
+        got = []; last = None
+        for y in range(y1 - int(h * .035), int(waist + h * .2), -6):
+            r = [v for v in runs(y) if ((v[0] + v[1]) / 2 - cx) * s > 0 or v[0] < cx < v[1]]
+            if last is None: r = [v for v in r if v[1] - v[0] < h * .12]; r = min(r, key=lambda v: abs(abs((v[0] + v[1]) / 2 - cx) - h * .08), default=None)
+            else: r = min(r, key=lambda v: abs(v[0] - last[0]) + abs(v[1] - last[1]), default=None); r = r if r and abs(r[0] - last[0]) < h * .02 and abs(r[1] - last[1]) < h * .02 and r[1] - r[0] < h * .11 else None
+            if r is None:
+                if last is None: continue
+                break
+            got.append((y, *r)); last = r
+        if len(got) * 6 < h * .12: return None
+        y, l, r = got[-1]; top = min(int(waist + h * .27), y - 8); lo, hi = sorted((cx + s * h * .008, cx + s * h * .1)); g = got[::4] + [got[-1]]; L = [(l, y) for y, l, r in g] + [(lo, top)]; R = [(r, y) for y, l, r in g] + [(hi, top)]; pad = h * .004; foot = [(got[0][1] - pad, y1 + 3)], [(got[0][2] + pad, y1 + 3)]
+        out.append([[int(x - pad), int(y)] for x, y in foot[0] + L] + [[int(x + pad), int(y)] for x, y in (foot[1] + R)[::-1]])
+    return out
 def rows(o):
     r = lambda v: [r(x) for x in v] if isinstance(v, (list, tuple)) or (isinstance(v, np.ndarray)) else round(float(v), 1); return {k: r(v) for k, v in o.items()}
 def grid(I, x0, y0, x1, y1, k, step):
@@ -90,15 +108,22 @@ def check(d, E, M, c, b, full):
     J = grid(bgr(full), 0, 0, full.shape[1], full.shape[0], 1, 50); [cv2.polylines(J, [np.int32(P)], True, (0, 0, 255), 2, cv2.LINE_AA) for P in b['legs']]; [cv2.line(J, (0, y), (full.shape[1], y), col, 2) for y, col in ((b['waistPx'], (255, 0, 0)), (b['hipPx'], (200, 0, 200)))]; cv2.imwrite(d + '/check_body.png', J)
 def main():
     d = os.path.abspath(sys.argv[1]); p = json.load(open(d + '/plan.json', encoding='utf-8')); os.chdir(d); T = {k: np.array(v) for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'face.json'))).items()}
-    M = rd('bust.png'); c, E = measure(M, rd('face.png'), None, T, print); c['topSplit'] = [c['UL'][0][1] - 192, c['UL'][0][1] - 164]; c = rows(c); F = rd('front.png'); a = key(F)[1] > .97; hs = F[a]; solid = lambda q: q[ndi.binary_erosion(key(q)[1] > .97, iterations=6)]; plain = lambda q, pc: np.percentile(q[:, 1] - (q[:, 0] + q[:, 2]) / 2, pc) < 2
+    M = rd('bust.png'); face = rd('face.png'); mouth = None; fc = [500, 637]
+    if p.get('head'): cr = json.load(open('bust.json')); fc = [(p['head']['chin'] - cr['y']) * W / cr['side'] - 175, (p['head'].get('x', cr['x'] + cr['side'] / 2) - cr['x']) * W / cr['side']]
+    try: E, _, _ = align(M, face, np.uint8(np.hypot(*(np.mgrid[0:H, 0:W] - np.array(fc)[:, None, None])) < 260) * 255); c, _ = tr.recipe(M, E, key(E)[1], rd('laugh.png'), T, print); mouth = c.pop('mouth'); print('read straight off the drawing')
+    except Exception as e: print('could not read the face directly (%s); fitting the average face instead' % e); c, E = measure(M, face, None, T, print); c['topSplit'] = [c['UL'][0][1] - 192, c['UL'][0][1] - 164]
+    c = rows(c); F = rd('front.png'); a = key(F)[1] > .97; hs = F[a]; solid = lambda q: q[ndi.binary_erosion(key(q)[1] > .97, iterations=6)]; plain = lambda q, pc: np.percentile(q[:, 1] - (q[:, 0] + q[:, 2]) / 2, pc) < 2
     tone = ('lilac' if plain(solid(rd('full.png')), 99.5) else 'lilac-hair') if plain(np.concatenate([solid(F), solid(rd('back.png'))]), 97) else 'hair'   # colours with no green or yellow of their own can lose all green light; blonde hair, gold and green cloth cannot
-    raw = lambda f: cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2RGB).astype(np.float32); full = raw('full.png'); b = body_guess(full, raw('body_noarm.png')); c.update(backFit=False, noGreen=tone); be = [k for k in ('long', 'wing', 'tail') if p.get('behind', {}).get(k)]
+    raw = lambda f: cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2RGB).astype(np.float32); full = raw('full.png'); b = body_guess(full, raw('body_noarm.png')); b['legs'] = legs_from(raw('bare.png'), b['waistPx'], b) or b['legs']; c.update(backFit=False, noGreen=tone); be = [k for k in ('long', 'wing', 'tail') if p.get('behind', {}).get(k)]
     if 'long' in be: c['backFade'] = [890, 1190]
     b.update(full='full.png', bare='bare.png', bust='bust.png', body='bustbody.png', off=[round(v) for v in c['off']], noGreen=tone, split=dict(body='body_noarm.png', arms='body_arms.png', bust='bust_noarm.png', bustArms='bust_arms.png'), poses=dict(wave=dict(arm='wave_arm.png', side='R'), talk=dict(arm='talk_arm.png', side='L')), behind={k: {'file': k + '.png', 'from': k + '_from.png', 'crop': k + '.json'} for k in be})
+    if p.get('wingFront') and 'wing' in be: b['behind']['wing']['front'] = True   # wings that lie over the long hair
     if p.get('armsBehind'): b['armsBehind'] = True
+    if p.get('head'):   # its own proportions: the whole head is brought to the height the rig expects, the body is measured against it
+        cr = json.load(open('bust.json')); k0 = W / cr['side']; ch = max(q[1] for q in c['jaw']); k = 576 / (ch - np.where((key(rd('back.png'))[1] > .5).sum(1) > 20)[0].min()); oy = round(c['off'][1]); ry = lambda y: (y - cr['y']) * k0 + oy; chin = ch + oy; un = (ry(b['waistPx']) - chin) / 619; c['fit'] = b['fit'] = [round(float(k), 4), round(float(640 - chin * k), 2)]; b.update(unit=round(float(un), 3), chin=round(float(chin), 1), shoulderY=round(float(chin + 160 * un)), armFrom=round(float(chin + 320 * un)))
     if os.path.exists('fix.json'): fx = json.load(open('fix.json')); c.update(fx.get('head', {})); b.update(fx.get('body', {})); print('fix.json applied:', *fx.get('head', {}), *fx.get('body', {}))
     c['off'] = [round(v) for v in c['off']]
     for k in ('faceBox', 'nose', 'mouthbox', 'ears', 'topSplit', 'backFade'): c[k] = [round(v) for v in c[k]] if k in c else None
     for k in ('eyebox', 'brow', 'crease', 'laugh'): c[k] = [[round(v) for v in r] for r in c[k]]
-    c = {k: v for k, v in c.items() if v is not None}; c['jawTop'] = round(c['jawTop']); c['lashJoin'] = [round(v) for v in c['lashJoin']]; json.dump(dict(id=p['id'], head=c, body=b), open('recipe.json', 'w'), indent=1); check(d, E, M, c, b, full); print('recipe.json written. Now look at check_face.png, check_hair.png and check_body.png')
+    c = {k: v for k, v in c.items() if v is not None}; c.update({'mouth': {**mouth, **c.get('mouth', {})}} if mouth else {}); c['jawTop'] = round(c['jawTop']); c['lashJoin'] = [round(v) for v in c['lashJoin']]; json.dump(dict(id=p['id'], head=c, body=b), open('recipe.json', 'w'), indent=1); check(d, E, M, c, b, full); print('recipe.json written. Now look at check_face.png, check_hair.png and check_body.png')
 if __name__ == '__main__': main()

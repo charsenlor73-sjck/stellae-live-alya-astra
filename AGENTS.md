@@ -34,6 +34,9 @@ Look at it and write `plan.json`. Every text is English and says what is really 
 
 - `armsBehind`: true when clothes lie over the top of the arm (off-shoulder bands, puff sleeves, capes). False when the sleeve belongs to the arm, or the shoulder is bare.
 - `behind`: only what exists. `long` is for hair that reaches below the shoulders.
+- `wingFront`: true when the wings lie over the long hair in the picture.
+- `head`: only for a big head on a small body (chibi, about 2 to 4 heads tall): `{"chin": 638, "x": 514}`, the y of the chin and the x of the middle of the face in `full.png`. The character then keeps its own proportions and is not fitted to `tools/template.png`.
+- `crop`: `{"long": [0, 0.77]}` sets which part of the height of `full.png` is used for a layer behind the body. Use it when the end of the hair is cut off.
 
 `profile.json` is who the character is. Copy the shape from `characters/claude/profile.json`: name, role, tagline, credit, color, persona, greeting, hints, samples and voice, each in `en` and `zh`, with one entry in `looks`. The persona says how the character talks and what they care about. Characters are adults unless the person says otherwise. In `greeting` and `samples`, every sentence starts with a tag such as `[smile 0.7 wave]`; the words you may use are at the top of `src/brain.js`. `samples` are the answers used when no model is connected.
 
@@ -49,13 +52,13 @@ Look at every picture. Draw one again (delete it, then `--only <name>`) when:
 
 ## 3. Measure
 
-`python -I tools/measure.py work/<id>` finds the eyes, jaw, brows, nose, mouth, waist and legs. Look at:
+`python -I tools/measure.py work/<id>` reads the eyes, jaw, brows, nose, mouth, waist and legs straight off the drawings (`tools/trace.py`), so big eyes and other proportions work too. When a face cannot be read it says so and falls back to an average face; check that one closely. Look at:
 
 - `check_face.png`: red = upper lid, right under the lashes. Purple = lower lid, on the edge of the eye. Blue = iris. Orange = jaw, on the drawn line. Green boxes = brows, nose, mouth. Each box holds its part completely and nothing else.
 - `check_hair.png`: the red and blue areas hold the side strands that swing by themselves. The green line is where they start; it belongs above the eyes and below the top of the head.
 - `check_body.png`: blue line = waist, purple line = hips, red shapes = legs from hip to sole.
 
-Up to 3 px off is fine. Otherwise write the corrected numbers into `work/<id>/fix.json`, with the same keys as `recipe.json`, and measure again:
+White or lilac hair that keeps a green edge: set `{"head": {"noGreen": "violet-hair"}}` in `fix.json`. Up to 3 px off is fine. Otherwise write the corrected numbers into `work/<id>/fix.json`, with the same keys as `recipe.json`, and measure again:
 
 ```json
 { "head": { "mouthbox": [594, 534, 684, 564] }, "body": { "waistPx": 520 } }
