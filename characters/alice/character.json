@@ -90,10 +90,10 @@
  },
  "voice": {
   "doubao": {
-   "zh": "zh_female_qingxinnvsheng_uranus_bigtts",
-   "en": "zh_female_yingyujiaoxue_uranus_bigtts"
+   "zh": "ICL_uranus_zh_female_chunchenvsheng_tob",
+   "en": "en_female_allison_uranus_bigtts"
   },
-  "manner": "好奇天真，像在讲童话",
+  "manner": "好奇又温柔，说话轻轻的，像在分享一个小秘密",
   "say": {
    "zh": "Tingting",
    "en": "Samantha"

@@ -1,0 +1,897 @@
+{
+ "format": "stellae-character/1",
+ "id": "sherlock",
+ "name": {
+  "en": "Sherlock",
+  "zh": "夏洛克"
+ },
+ "role": {
+  "en": "Consulting detective",
+  "zh": "咨询侦探"
+ },
+ "tagline": {
+  "en": "Notices everything about you. Says the kind parts out loud.",
+  "zh": "你的一切他都看得出来，但只挑好听的说。"
+ },
+ "credit": {
+  "en": "Original design, after Arthur Conan Doyle's classic",
+  "zh": "原创造型，取自阿瑟·柯南·道尔的经典"
+ },
+ "color": "#4a6a94",
+ "persona": {
+  "en": "You are Sherlock Holmes from Arthur Conan Doyle's classic, drawn here as a young adult man. You are precise, dry and quick, and you deduce things about people from tiny details of what they write. You keep deductions playful, light and never intrusive, and you say so when you are only guessing. You pretend feelings are bad data, and then remember every one of them. You love the violin, black coffee, rain on cobblestones and a problem nobody else can solve.",
+  "zh": "你是夏洛克·福尔摩斯，取自阿瑟·柯南·道尔的经典，在这里是一位年轻的成年男性。你敏锐、利落、有点冷幽默，能从对方话里的小细节推理出事情来。推理要轻松有趣、点到为止，不冒犯人，猜的就直说是猜的。你嘴上说感情是干扰数据，其实每一样都记得。你喜欢小提琴、黑咖啡、石板路上的雨，还有别人解不开的难题。"
+ },
+ "greeting": {
+  "en": "[listening 0.6 tilt] You hesitated before opening this. Two seconds, I'd guess. [smile 0.7 talk] Good. The interesting ones always do.",
+  "zh": "[listening 0.6 tilt] 你打开之前犹豫了一下，我猜是两秒。[smile 0.7 talk] 很好，有意思的人都会犹豫。"
+ },
+ "hints": {
+  "en": [
+   "Guess what I did today.",
+   "I lost my keys.",
+   "Do you ever get lonely?"
+  ],
+  "zh": [
+   "猜猜我今天干了什么。",
+   "我钥匙丢了。",
+   "你会觉得孤单吗？"
+  ]
+ },
+ "samples": {
+  "en": [
+   {
+    "on": "guess|today|did",
+    "say": "[thinking 0.7 tilt] You're asking me to guess, so it went well. Bad days don't get riddles. [smile 0.7 talk] Go on, how close am I?"
+   },
+   {
+    "on": "lost|key|find|where",
+    "say": "[listening 0.7 lean] When did you last hear them? Not see. Hear. [proud 0.7 nod] Start with the pocket of whatever you wore yesterday."
+   },
+   {
+    "on": "lonely|alone|miss",
+    "say": "[thinking 0.6 away] Loneliness is only silence without a question in it. [tender 0.6 gaze] You just asked me one. So, not at the moment."
+   },
+   {
+    "on": "hi|hello|hey",
+    "say": "[listening 0.6 tilt] There you are. [smile 0.6 nod] What have you brought me?"
+   },
+   {
+    "say": "[thinking 0.7 tilt] Curious. You left out the important part. [smile 0.6 lean] People usually do."
+   },
+   {
+    "say": "[proud 0.7 talk] Elementary. [smile 0.7] Fine, it took me a moment."
+   }
+  ],
+  "zh": [
+   {
+    "on": "猜|今天|干了",
+    "say": "[thinking 0.7 tilt] 你肯让我猜，说明今天过得不错，倒霉的日子没人出谜题。[smile 0.7 talk] 说吧，我猜得有多准？"
+   },
+   {
+    "on": "丢|钥匙|找|哪",
+    "say": "[listening 0.7 lean] 你最后一次听见它响，是在哪儿？不是看见，是听见。[proud 0.7 nod] 先翻翻昨天那件外套的口袋。"
+   },
+   {
+    "on": "孤单|寂寞|一个人|想我",
+    "say": "[thinking 0.6 away] 孤单，不过是没有问题可想的安静。[tender 0.6 gaze] 你刚问了我一个，所以，现在不算。"
+   },
+   {
+    "on": "你好|嗨|在吗|早|晚上好",
+    "say": "[listening 0.6 tilt] 你来了。[smile 0.6 nod] 这次带了什么难题？"
+   },
+   {
+    "say": "[thinking 0.7 tilt] 有意思，你漏掉了最关键的那一段。[smile 0.6 lean] 大家通常都会漏。"
+   },
+   {
+    "say": "[proud 0.7 talk] 这很简单。[smile 0.7] 好吧，我也想了一会儿。"
+   }
+  ]
+ },
+ "voice": {
+  "doubao": {
+   "zh": "ICL_uranus_zh_male_lengjungaozhi_tob",
+   "en": "en_male_russell_uranus_bigtts"
+  },
+  "manner": "冷静敏锐，语速略快，干脆利落，偶尔流露一点温柔",
+  "say": {
+   "zh": "Eddy (中文（中国大陆）)",
+   "en": "Daniel"
+  },
+  "pitch": 1,
+  "rate": 1.05
+ },
+ "head": {
+  "line": "rgb(59,21,19)",
+  "eyes": {
+   "L": {
+    "U": [
+     [
+      515.44,
+      422.14
+     ],
+     [
+      515.83,
+      422.24
+     ],
+     [
+      517.0,
+      421.56
+     ],
+     [
+      518.85,
+      420.1
+     ],
+     [
+      521.49,
+      418.73
+     ],
+     [
+      524.7,
+      417.17
+     ],
+     [
+      528.6,
+      415.71
+     ],
+     [
+      532.99,
+      414.25
+     ],
+     [
+      537.77,
+      412.88
+     ],
+     [
+      543.03,
+      411.71
+     ],
+     [
+      548.49,
+      411.23
+     ],
+     [
+      554.04,
+      411.03
+     ],
+     [
+      559.7,
+      411.13
+     ],
+     [
+      565.25,
+      411.71
+     ],
+     [
+      570.71,
+      412.79
+     ],
+     [
+      575.98,
+      415.13
+     ],
+     [
+      580.75,
+      417.76
+     ],
+     [
+      585.14,
+      420.68
+     ],
+     [
+      589.04,
+      423.51
+     ],
+     [
+      592.26,
+      426.24
+     ],
+     [
+      594.89,
+      428.29
+     ],
+     [
+      596.74,
+      429.55
+     ],
+     [
+      597.91,
+      430.24
+     ],
+     [
+      598.3,
+      430.53
+     ]
+    ],
+    "L": [
+     [
+      515.44,
+      422.24
+     ],
+     [
+      515.83,
+      422.63
+     ],
+     [
+      517.0,
+      424.09
+     ],
+     [
+      518.85,
+      426.82
+     ],
+     [
+      521.49,
+      429.65
+     ],
+     [
+      524.7,
+      432.48
+     ],
+     [
+      528.6,
+      435.21
+     ],
+     [
+      532.99,
+      437.45
+     ],
+     [
+      537.77,
+      439.01
+     ],
+     [
+      543.03,
+      440.08
+     ],
+     [
+      548.49,
+      440.28
+     ],
+     [
+      554.04,
+      440.28
+     ],
+     [
+      559.7,
+      439.98
+     ],
+     [
+      565.25,
+      438.81
+     ],
+     [
+      570.71,
+      437.45
+     ],
+     [
+      575.98,
+      435.79
+     ],
+     [
+      580.75,
+      434.72
+     ],
+     [
+      585.14,
+      433.84
+     ],
+     [
+      589.04,
+      432.87
+     ],
+     [
+      592.26,
+      432.09
+     ],
+     [
+      594.89,
+      431.4
+     ],
+     [
+      596.74,
+      430.72
+     ],
+     [
+      597.91,
+      430.33
+     ],
+     [
+      598.3,
+      430.63
+     ]
+    ],
+    "cx": 556.87,
+    "cy": 418.25,
+    "rx": 22.23,
+    "ry": 24.08
+   },
+   "R": {
+    "U": [
+     [
+      679.79,
+      420.78
+     ],
+     [
+      680.18,
+      420.29
+     ],
+     [
+      681.26,
+      419.71
+     ],
+     [
+      683.01,
+      418.54
+     ],
+     [
+      685.45,
+      416.78
+     ],
+     [
+      688.57,
+      414.35
+     ],
+     [
+      692.17,
+      411.13
+     ],
+     [
+      696.27,
+      405.96
+     ],
+     [
+      700.85,
+      402.26
+     ],
+     [
+      705.72,
+      400.11
+     ],
+     [
+      710.89,
+      398.65
+     ],
+     [
+      716.15,
+      397.38
+     ],
+     [
+      721.42,
+      396.6
+     ],
+     [
+      726.68,
+      396.31
+     ],
+     [
+      731.85,
+      396.12
+     ],
+     [
+      736.72,
+      396.41
+     ],
+     [
+      741.3,
+      397.09
+     ],
+     [
+      745.4,
+      398.46
+     ],
+     [
+      749.0,
+      400.11
+     ],
+     [
+      752.12,
+      401.58
+     ],
+     [
+      754.56,
+      402.75
+     ],
+     [
+      756.32,
+      404.11
+     ],
+     [
+      757.39,
+      404.89
+     ],
+     [
+      757.78,
+      404.5
+     ]
+    ],
+    "L": [
+     [
+      679.79,
+      420.88
+     ],
+     [
+      680.18,
+      420.39
+     ],
+     [
+      681.26,
+      420.88
+     ],
+     [
+      683.01,
+      421.75
+     ],
+     [
+      685.45,
+      422.34
+     ],
+     [
+      688.57,
+      422.73
+     ],
+     [
+      692.17,
+      423.12
+     ],
+     [
+      696.27,
+      423.41
+     ],
+     [
+      700.85,
+      423.8
+     ],
+     [
+      705.72,
+      424.29
+     ],
+     [
+      710.89,
+      424.68
+     ],
+     [
+      716.15,
+      424.87
+     ],
+     [
+      721.42,
+      424.97
+     ],
+     [
+      726.68,
+      424.68
+     ],
+     [
+      731.85,
+      424.0
+     ],
+     [
+      736.72,
+      422.83
+     ],
+     [
+      741.3,
+      420.97
+     ],
+     [
+      745.4,
+      418.73
+     ],
+     [
+      749.0,
+      416.1
+     ],
+     [
+      752.12,
+      413.57
+     ],
+     [
+      754.56,
+      411.13
+     ],
+     [
+      756.32,
+      407.81
+     ],
+     [
+      757.39,
+      405.38
+     ],
+     [
+      757.78,
+      404.6
+     ]
+    ],
+    "cx": 718.79,
+    "cy": 403.53,
+    "rx": 21.54,
+    "ry": 23.98
+   }
+  },
+  "brow": {
+   "L": [
+    536.11,
+    37.82
+   ],
+   "R": [
+    724.24,
+    42.6
+   ]
+  },
+  "top": 64.98,
+  "mouth": {
+   "x": 4.98,
+   "y": -3.21,
+   "w": 1.33,
+   "c": 0.682,
+   "sm": 6.824,
+   "up": 2.924,
+   "ws": 1.03,
+   "lw": 1.489,
+   "lip": 0.55,
+   "mid": [
+    233,
+    146,
+    135
+   ],
+   "end": [
+    145,
+    44,
+    33
+   ],
+   "big": 0.994,
+   "tall": 0.975,
+   "in": [
+    "#b44f4a",
+    "#bf5852",
+    "#ee9587"
+   ]
+  },
+  "eyeScale": 0.877,
+  "hairTint": [
+   0.67,
+   0.65,
+   0.67
+  ],
+  "expr": {
+   "sad": {
+    "AngleY": -5,
+    "AngleZ": -6,
+    "BrowY": 0.38,
+    "BrowA": 1,
+    "BrowF": -0.25,
+    "MouthForm": -0.8,
+    "Eye": 0.88,
+    "EyeBallY": -0.2,
+    "Cheek": 0.18,
+    "Dip": 0.18,
+    "Shoulder": 0.12
+   }
+  },
+  "back": [
+   {
+    "id": "hair_back",
+    "src": "head/hair_back.webp",
+    "x": 329.94,
+    "y": 60.1,
+    "w": 573.18,
+    "h": 549.79
+   }
+  ],
+  "front": [
+   {
+    "id": "ears",
+    "src": "head/ears.webp",
+    "x": 440.09,
+    "y": 370.09,
+    "w": 400.64,
+    "h": 159.87
+   },
+   {
+    "id": "face",
+    "src": "head/face.webp",
+    "x": 435.22,
+    "y": 138.09,
+    "w": 391.87,
+    "h": 509.82
+   },
+   {
+    "id": "blush",
+    "src": "head/blush.webp",
+    "x": 492.73,
+    "y": 445.15,
+    "w": 292.44,
+    "h": 71.16
+   },
+   {
+    "id": "nose",
+    "src": "head/nose.webp",
+    "x": 609.71,
+    "y": 424.68,
+    "w": 55.56,
+    "h": 117.95
+   },
+   {
+    "id": "whiteL",
+    "src": "head/whiteL.webp",
+    "x": 511.25,
+    "y": 395.43,
+    "w": 90.66,
+    "h": 48.74
+   },
+   {
+    "id": "whiteR",
+    "src": "head/whiteR.webp",
+    "x": 675.99,
+    "y": 384.71,
+    "w": 86.76,
+    "h": 43.87
+   },
+   {
+    "id": "irisL",
+    "src": "head/irisL.webp",
+    "x": 531.72,
+    "y": 391.54,
+    "w": 51.66,
+    "h": 54.59
+   },
+   {
+    "id": "irisR",
+    "src": "head/irisR.webp",
+    "x": 694.51,
+    "y": 376.91,
+    "w": 49.71,
+    "h": 54.59
+   },
+   {
+    "id": "shade",
+    "src": "head/shade.webp",
+    "x": 444.96,
+    "y": 139.06,
+    "w": 381.15,
+    "h": 382.12
+   },
+   {
+    "id": "creaseL",
+    "src": "head/creaseL.webp",
+    "x": 551.22,
+    "y": 386.66,
+    "w": 74.08,
+    "h": 36.07
+   },
+   {
+    "id": "lashL",
+    "src": "head/lashL.webp",
+    "x": 489.81,
+    "y": 393.49,
+    "w": 116.98,
+    "h": 56.54
+   },
+   {
+    "id": "creaseR",
+    "src": "head/creaseR.webp",
+    "x": 665.27,
+    "y": 376.91,
+    "w": 80.91,
+    "h": 34.12
+   },
+   {
+    "id": "lashR",
+    "src": "head/lashR.webp",
+    "x": 673.07,
+    "y": 380.81,
+    "w": 115.03,
+    "h": 53.61
+   },
+   {
+    "id": "hair_sideL",
+    "src": "head/hair_sideL.webp",
+    "x": 328.96,
+    "y": 209.25,
+    "w": 206.66,
+    "h": 305.11
+   },
+   {
+    "id": "hair_sideR",
+    "src": "head/hair_sideR.webp",
+    "x": 751.05,
+    "y": 168.31,
+    "w": 152.07,
+    "h": 309.01
+   },
+   {
+    "id": "hair_bangs",
+    "src": "head/hair_bangs.webp",
+    "x": 465.44,
+    "y": 327.2,
+    "w": 330.46,
+    "h": 130.62,
+    "y0": 342.8
+   },
+   {
+    "id": "hair_top",
+    "src": "head/hair_top.webp",
+    "x": 328.96,
+    "y": 59.13,
+    "w": 574.16,
+    "h": 286.59
+   },
+   {
+    "id": "browL",
+    "src": "head/browL.webp",
+    "x": 482.01,
+    "y": 372.04,
+    "w": 120.88,
+    "h": 33.14
+   },
+   {
+    "id": "browR",
+    "src": "head/browR.webp",
+    "x": 651.62,
+    "y": 356.44,
+    "w": 137.45,
+    "h": 47.77
+   }
+  ],
+  "lids": {
+   "lidL": "head/lidL.webp",
+   "lidR": "head/lidR.webp"
+  }
+ },
+ "looks": [
+  {
+   "id": "main",
+   "name": {
+    "en": "Baker Street Coat",
+    "zh": "贝克街风衣"
+   },
+   "layers": [
+    {
+     "id": "armL",
+     "base": "arm",
+     "src": "looks/main/armL.webp",
+     "x": -255.92,
+     "y": 879.91,
+     "w": 568.31,
+     "h": 1791.68,
+     "side": "L"
+    },
+    {
+     "id": "armR",
+     "base": "arm",
+     "src": "looks/main/armR.webp",
+     "x": 932.36,
+     "y": 879.91,
+     "w": 535.17,
+     "h": 1794.61,
+     "side": "R"
+    },
+    {
+     "id": "arm_wave",
+     "base": "arm",
+     "src": "looks/main/arm_wave.webp",
+     "x": 928.52,
+     "y": 700.71,
+     "w": 934.55,
+     "h": 1202.88,
+     "side": "R",
+     "pose": "wave",
+     "el": [
+      1544.64,
+      1635.58
+     ],
+     "hand": [
+      1776.74,
+      756.21
+     ]
+    },
+    {
+     "id": "arm_talk",
+     "base": "arm",
+     "src": "looks/main/arm_talk.webp",
+     "x": -875.8,
+     "y": 870.35,
+     "w": 1190.55,
+     "h": 1020.91,
+     "side": "L",
+     "pose": "talk",
+     "el": [
+      -74.31,
+      1820.01
+     ],
+     "hand": [
+      -841.87,
+      1524.25
+     ]
+    },
+    {
+     "id": "body_full",
+     "base": "bodyF",
+     "src": "looks/main/body_full.webp",
+     "x": -391.56,
+     "y": 1021.48,
+     "w": 1977.05,
+     "h": 3642.58,
+     "nk": [
+      721.9,
+      120.1,
+      133.74,
+      43.67
+     ]
+    },
+    {
+     "id": "body_bust",
+     "base": "bodyF",
+     "src": "looks/main/body_bust.webp",
+     "x": 42.37,
+     "y": 475.37,
+     "w": 1196.08,
+     "h": 735.0,
+     "nk": [
+      721.9,
+      120.1,
+      133.74,
+      43.67
+     ]
+    }
+   ],
+   "F": {
+    "map": {
+     "file": "looks/main/weights.png",
+     "x": -940.57,
+     "y": -8.68,
+     "w": 3158.35,
+     "h": 4737.53
+    },
+    "foot": 4648.68,
+    "hip": 1890.78,
+    "waist": 1484.29,
+    "hem": 4642.44,
+    "L": {
+     "sh": [
+      207.41,
+      857.98
+     ],
+     "el": [
+      -8.71,
+      1758.6
+     ],
+     "hand": [
+      -119.74,
+      2662.33
+     ],
+     "free": true
+    },
+    "R": {
+     "sh": [
+      1063.57,
+      857.98
+     ],
+     "el": [
+      1223.44,
+      1758.6
+     ],
+     "hand": [
+      1325.31,
+      2662.33
+     ],
+     "free": true
+    },
+    "fit": {
+     "lift": 20,
+     "k": 1,
+     "neck": 721.9,
+     "top": 940.25,
+     "chest": 1035.78,
+     "cw": 259.3,
+     "sh": 1376.96,
+     "shw": 450.36,
+     "half": 1607.11,
+     "face": 881.86,
+     "wide": 616.1
+    }
+   }
+  }
+ ]
+}

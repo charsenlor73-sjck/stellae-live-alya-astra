@@ -90,10 +90,10 @@
  },
  "voice": {
   "doubao": {
-   "zh": "zh_female_tianmeixiaoyuan_uranus_bigtts",
-   "en": "en_female_stokie_uranus_bigtts"
+   "zh": "zh_female_qiaopinv_uranus_bigtts",
+   "en": "en_female_dacey_uranus_bigtts"
   },
-  "manner": "活泼可爱，语气轻快",
+  "manner": "活泼好奇的小龙，说话轻快俏皮，像和好朋友撒娇",
   "say": {
    "zh": "Tingting",
    "en": "Moira"

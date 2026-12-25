@@ -1,5 +1,5 @@
 """One picture in, one living character out. Uses the Codex CLI for planning, drawing and checking.
-   python -I tools/make.py picture.png --id nova --about "who she is, in a few words" """
+   python -I tools/make.py picture.png --id alice2 --about "who this is, in a few words" """
 import argparse, json, os, shutil, subprocess, sys, time
 import numpy as np
 from PIL import Image

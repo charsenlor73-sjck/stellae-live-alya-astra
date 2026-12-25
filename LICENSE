@@ -27,6 +27,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers the source code only. Character artwork (the images in
-layers/ and docs/, and the image data embedded in index.html) is covered by
-ART-LICENSE.md.
+This license covers the source code only. The characters and pictures (everything
+in characters/, docs/, examples/ and assets/, and tools/template.png) are covered
+by ART-LICENSE.md.

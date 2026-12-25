@@ -41,7 +41,7 @@ The character: {p['who']}
 HAIR: long hair falls behind the shoulders and is cut off naturally by the edges of the picture. Only two short strands beside the face may lie in front. No hair over the eyes or the middle of the cheeks. The top of the head and everything on it is completely inside the picture.
 Cleaner and finer than picture 2, as if its upper part had been drawn again at a larger size.{' Leave out ' + ' and '.join(k + 's' for k in ('wing', 'tail') if behind.get(k)) + '.' if extra else ''} Tasteful clothes, chest covered.''')
     if p.get('head'): J['bust'] = (['bust_from'], SQUARE, f'''Picture 1 is a character, enlarged from a smaller picture and therefore soft. Draw exactly the same picture again, sharp and clean, with fine smooth lines, as if it had been drawn at this size from the start. The canvas and framing stay exactly on top of picture 1.
-- Head, face, eyes, brows, nose, mouth, hair, ornaments, neck, arms and clothes {SAME} The proportions are meant to be like this: a big head on a small body.
+- Head, face, eyes, brows, nose, mouth, hair, ornaments, neck, arms and clothes {SAME}{' The proportions are meant to be like this: a big head on a small body.' if p['head'].get('span', 1.45) < 1.8 else ' Keep the width of the neck and shoulders, the shape of the jaw and the size of the eyes exactly.'}
 - The character: {p['who']}
 - Both eyes open and looking at the viewer, closed mouth with a small smile.{' Leave out ' + ' and '.join(k + 's' for k in ('wing', 'tail') if behind.get(k)) + ': where they were, there is hair or flat green.' if extra else ''}
 - The body is cut off by the bottom edge of the picture, as in picture 1.''')
@@ -52,8 +52,8 @@ Cleaner and finer than picture 2, as if its upper part had been drawn again at a
 - Every strand and ornament that stays {SAME}''')
     J['back'] = (['bust'], SQUARE, f'''Layer for an animated character: the hair at the back of the head. {BASE} Keep only the hair behind the head and shoulders.
 - Remove the face, ears, fringe, the short strands in front beside the face, everything worn on the head, neck, body, arms and clothes.
-- Complete the hair that was hidden: from the top of the head to the bottom edge it is one closed mass of hair with no person-shaped hole. The new inner part is a little darker than the outside. The top outline is slightly smaller than before, so it hides behind the front hair.
-- Hair that was visible before {SAME} It is cut off naturally by the edges of the picture.''')
+- {'Complete the hair that was hidden by the face and neck: ' + p['backHair'] + '. Below that there is only flat green.' if p.get('backHair') else 'Complete the hair that was hidden: from the top of the head to the bottom edge it is one closed mass of hair with no person-shaped hole.'} The new inner part is a little darker than the outside. The top outline is slightly smaller than before, so it hides behind the front hair.
+- Hair that was visible before {SAME}{'' if p.get('backHair') else ' It is cut off naturally by the edges of the picture.'}''')
     J['face'] = (['bust'], SQUARE, f'''Layer for an animated character: the face with its features. {BASE}
 - Remove only the hair and everything worn on the head, so the complete face, forehead, ears and a smooth round bald scalp are visible.
 - Eyes, lashes, eyelid folds, irises, brows, nose and mouth {SAME}
@@ -73,6 +73,9 @@ Cleaner and finer than picture 2, as if its upper part had been drawn again at a
 - Keep only the parts of the two arms that are inside the picture{', with ' + aw if aw else ''}. {cover}.
 - Everything else becomes flat green: neck, torso and clothes.
 - The arms {SAME}''')
+    if p.get('head'): J['bust_arms'] = (['arms_from'], SQUARE, f'''Picture 1 is a layer with only the arms of a character, enlarged from a smaller picture and therefore soft. Draw exactly the same picture again, sharp and clean, with fine smooth lines, as if it had been drawn at this size from the start. {BASE}
+- Both arms{' with ' + aw if aw else ''} {SAME} The rounded tops of the shoulders stay as they are.
+- The arms are cut off by the edges of the picture, as in picture 1. Everything else stays flat green. Do not add the body, clothes, straps or capes.''')
     if behind.get('long'): J['long'] = (['long_from'], SQUARE, f'''Layer for an animated character: the long hair. {BASE}
 - Keep only {behind['long']}: the hair at the back of the head and all long hair that falls behind the shoulders and spreads beside the body, down to the tips.
 - Remove the face, fringe, short strands beside the face, headwear, neck, body, arms, clothes, legs{extra}. They become flat green.
@@ -94,13 +97,15 @@ Keep the design exactly: face, eyes, hairstyle, hair colour, clothes, colours, o
 def crops(d, p):   # hair, wings and tail are redrawn from an enlarged crop, which keeps them sharp
     I = Image.open(f'{d}/full.png').convert('RGB'); a = np.asarray(I).astype(int); fg = ~((a[..., 1] - np.maximum(a[..., 0], a[..., 2])) > 60); ys = np.where(fg.any(1))[0]; h0, w0 = fg.shape; t, hgt = ys.min(), ys.max() - ys.min()
     if p.get('head'):   # a character with proportions of its own (a big head on a small body): the bust is redrawn from a crop instead of being fitted to the template
-        cy = p['head']['chin']; side = int(min(w0, (cy - t) * 1.45)); y0 = max(0, int(t - 10)); x0 = int(max(0, min(w0 - side, p['head'].get('x', w0 / 2) - side / 2))); I.crop((x0, y0, x0 + side, y0 + side)).resize((1254, 1254), Image.LANCZOS).save(f'{d}/bust_from.png'); json.dump(dict(x=x0, y=y0, side=side), open(f'{d}/bust.json', 'w'))
+        cy = p['head']['chin']; side = int(min(w0, (cy - t) * p['head'].get('span', 1.45))); y0 = max(0, int(t - 10)); x0 = int(max(0, min(w0 - side, p['head'].get('x', w0 / 2) - side / 2))); I.crop((x0, y0, x0 + side, y0 + side)).resize((1254, 1254), Image.LANCZOS).save(f'{d}/bust_from.png'); json.dump(dict(x=x0, y=y0, side=side), open(f'{d}/bust.json', 'w'))
     for k, dflt in (('long', (0, .62)), ('wing', (0, .62)), ('tail', (.18, .86))):
         if not p.get('behind', {}).get(k): continue
         u, v = p.get('crop', {}).get(k, dflt); y0 = max(0, int(t - 14 + u * hgt)); side = int((v - u) * hgt + 30); side = side if k in p.get('crop', {}) else min(w0, side); xs = np.where(fg[y0:y0 + side].any(0))[0]; x0 = int((xs.min() + xs.max()) / 2) - side // 2; x0 = max(0, min(w0 - side, x0)) if side <= w0 else x0; Q = Image.new('RGB', (side, side), (0, 255, 0)); Q.paste(I, (-x0, -y0)); Q.resize((1254, 1254), Image.LANCZOS).save(f'{d}/{k}_from.png'); json.dump(dict(x=x0, y=y0, side=side), open(f'{d}/{k}.json', 'w'))
+def arms_crop(d):   # the same frame as the bust, cut from the full-body arms: both sizes of the arm then have one outline
+    if os.path.exists(f'{d}/body_arms.png') and os.path.exists(f'{d}/bust.json') and not os.path.exists(f'{d}/arms_from.png'): c = json.load(open(f'{d}/bust.json')); Image.open(f'{d}/body_arms.png').convert('RGB').crop((c['x'], c['y'], c['x'] + c['side'], c['y'] + c['side'])).resize((1254, 1254), Image.LANCZOS).save(f'{d}/arms_from.png')
 def main():
     d = os.path.abspath(sys.argv[1]); p = json.load(open(d + '/plan.json', encoding='utf-8')); J = jobs(p) if os.path.exists(d + '/full.png') else {'full': (['art'], TALL, FULL.format(who=p['who']))}
-    if 'full' not in J: crops(d, p)
+    if 'full' not in J: crops(d, p); arms_crop(d) if p.get('head') else None
     os.makedirs(d + '/prompts', exist_ok=True); only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(J); src = lambda s: os.path.join(HERE, 'template.png') if s == '@template' else f'{d}/{s}.png'
     for k, (s, size, t) in J.items():
         J[k] = (s, t + f'\n{BG}\n{size}\nMake exactly one final picture with your built-in image tool and save it as {d}/{k}.png. Do not draw it with code and do not edit it afterwards. If the image tool is not available, stop and say so. Do not use any other paid service.\n'); open(f'{d}/prompts/{k}.txt', 'w', encoding='utf-8').write('Pictures: ' + ', '.join(f'{i + 1} = {src(x)}' for i, x in enumerate(s)) + '\n\n' + J[k][1])
@@ -116,6 +121,7 @@ def main():
             t0 = time.time(); a = [x for s in J[k][0] for x in ('-i', src(s))]
             with open(f'{d}/prompts/{k}.log', 'w') as f: subprocess.run(['codex', 'exec', '--disable', 'plugins', '--skip-git-repo-check', '-s', 'workspace-write', *a, '-'], input=J[k][1], text=True, stdout=f, stderr=f, cwd=d)
             if not os.path.exists(out): bad.add(k)
+            if k == 'body_arms' and p.get('head') and k not in bad: arms_crop(d)
             print(f'{k:11s}', 'ok' if k not in bad else f'FAILED, see prompts/{k}.log', f'{time.time() - t0:.0f}s', flush=True)
     todo = [k for k in only if k in J]
     with ThreadPoolExecutor(max(1, len(todo))) as ex: list(ex.map(run, todo))

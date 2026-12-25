@@ -90,10 +90,10 @@
  },
  "voice": {
   "doubao": {
-   "zh": "zh_female_gaolengyujie_uranus_bigtts",
-   "en": "en_female_skye_uranus_bigtts"
+   "zh": "ICL_uranus_zh_female_aomanjiaosheng_tob",
+   "en": "en_female_natasha_uranus_bigtts"
   },
-  "manner": "优雅冷淡，话里带一点傲娇",
+  "manner": "有学识的大小姐，嘴硬心软，语气从容，尾音带一点藏不住的笑，像面对面聊天",
   "say": {
    "zh": "Tingting",
    "en": "Karen"

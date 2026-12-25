@@ -108,9 +108,9 @@ def check(d, E, M, c, b, full):
     J = grid(bgr(full), 0, 0, full.shape[1], full.shape[0], 1, 50); [cv2.polylines(J, [np.int32(P)], True, (0, 0, 255), 2, cv2.LINE_AA) for P in b['legs']]; [cv2.line(J, (0, y), (full.shape[1], y), col, 2) for y, col in ((b['waistPx'], (255, 0, 0)), (b['hipPx'], (200, 0, 200)))]; cv2.imwrite(d + '/check_body.png', J)
 def main():
     d = os.path.abspath(sys.argv[1]); p = json.load(open(d + '/plan.json', encoding='utf-8')); os.chdir(d); T = {k: np.array(v) for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'face.json'))).items()}
-    M = rd('bust.png'); face = rd('face.png'); mouth = None; fc = [500, 637]
+    M = rd('bust.png'); face = rd('face.png'); mouth = None; lids = json.load(open('fix.json')).get('head', {}).pop('lids', None) if os.path.exists('fix.json') else None; fc = [500, 637]
     if p.get('head'): cr = json.load(open('bust.json')); fc = [(p['head']['chin'] - cr['y']) * W / cr['side'] - 175, (p['head'].get('x', cr['x'] + cr['side'] / 2) - cr['x']) * W / cr['side']]
-    try: E, _, _ = align(M, face, np.uint8(np.hypot(*(np.mgrid[0:H, 0:W] - np.array(fc)[:, None, None])) < 260) * 255); c, _ = tr.recipe(M, E, key(E)[1], rd('laugh.png'), T, print); mouth = c.pop('mouth'); print('read straight off the drawing')
+    try: E, _, _ = align(M, face, np.uint8(np.hypot(*(np.mgrid[0:H, 0:W] - np.array(fc)[:, None, None])) < 260) * 255); c, _ = tr.recipe(M, E, key(E)[1], rd('laugh.png'), T, print, lids); mouth = c.pop('mouth'); print('read straight off the drawing')
     except Exception as e: print('could not read the face directly (%s); fitting the average face instead' % e); c, E = measure(M, face, None, T, print); c['topSplit'] = [c['UL'][0][1] - 192, c['UL'][0][1] - 164]
     c = rows(c); F = rd('front.png'); a = key(F)[1] > .97; hs = F[a]; solid = lambda q: q[ndi.binary_erosion(key(q)[1] > .97, iterations=6)]; plain = lambda q, pc: np.percentile(q[:, 1] - (q[:, 0] + q[:, 2]) / 2, pc) < 2
     tone = ('lilac' if plain(solid(rd('full.png')), 99.5) else 'lilac-hair') if plain(np.concatenate([solid(F), solid(rd('back.png'))]), 97) else 'hair'   # colours with no green or yellow of their own can lose all green light; blonde hair, gold and green cloth cannot
@@ -121,7 +121,7 @@ def main():
     if p.get('armsBehind'): b['armsBehind'] = True
     if p.get('head'):   # its own proportions: the whole head is brought to the height the rig expects, the body is measured against it
         cr = json.load(open('bust.json')); k0 = W / cr['side']; ch = max(q[1] for q in c['jaw']); k = 576 / (ch - np.where((key(rd('back.png'))[1] > .5).sum(1) > 20)[0].min()); oy = round(c['off'][1]); ry = lambda y: (y - cr['y']) * k0 + oy; chin = ch + oy; un = (ry(b['waistPx']) - chin) / 619; c['fit'] = b['fit'] = [round(float(k), 4), round(float(640 - chin * k), 2)]; b.update(unit=round(float(un), 3), chin=round(float(chin), 1), shoulderY=round(float(chin + 160 * un)), armFrom=round(float(chin + 320 * un)))
-    if os.path.exists('fix.json'): fx = json.load(open('fix.json')); c.update(fx.get('head', {})); b.update(fx.get('body', {})); print('fix.json applied:', *fx.get('head', {}), *fx.get('body', {}))
+    if os.path.exists('fix.json'): fx = json.load(open('fix.json')); fx.get('head', {}).pop('lids', None); c.update(fx.get('head', {})); b.update(fx.get('body', {})); print('fix.json applied:', *fx.get('head', {}), *fx.get('body', {}))
     c['off'] = [round(v) for v in c['off']]
     for k in ('faceBox', 'nose', 'mouthbox', 'ears', 'topSplit', 'backFade'): c[k] = [round(v) for v in c[k]] if k in c else None
     for k in ('eyebox', 'brow', 'crease', 'laugh'): c[k] = [[round(v) for v in r] for r in c[k]]

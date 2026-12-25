@@ -89,10 +89,10 @@
  },
  "voice": {
   "doubao": {
-   "zh": "zh_female_shuangkuaisisi_uranus_bigtts",
-   "en": "zh_female_shuangkuaisisi_uranus_bigtts"
+   "zh": "ICL_uranus_zh_female_jiaxiaozi_tob",
+   "en": "en_female_jane_uranus_bigtts"
   },
-  "manner": "豪爽自信，中气十足",
+  "manner": "爽朗爱闹、讲义气，带点坏笑，语气随意",
   "say": {
    "zh": "Tingting",
    "en": "Tessa"

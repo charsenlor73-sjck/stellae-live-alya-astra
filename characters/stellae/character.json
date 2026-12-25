@@ -25,9 +25,9 @@
  "voice": {
   "doubao": {
    "zh": "zh_female_xiaohe_uranus_bigtts",
-   "en": "en_female_dacey_uranus_bigtts"
+   "en": "zh_female_xiaohe_uranus_bigtts"
   },
-  "manner": "温暖亲近，像在跟好朋友说话",
+  "manner": "在和很熟的朋友聊天，真心、亲近，带着笑意，语气自然不夸张",
   "say": {
    "zh": "Tingting",
    "en": "Samantha"

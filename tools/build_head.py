@@ -13,6 +13,7 @@ blur = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 lum = lambda I: I @ np.array([.3, .59, .11], np.float32)
+most = lambda m: (lambda l: l[0] == 1 + int(np.argmax(ndi.sum(m, l[0], range(1, l[1] + 1)))) if l[1] else m)(ndi.label(m))
 big = lambda m, k: (lambda l: np.isin(l[0], 1 + np.where(np.array(ndi.sum(m, l[0], range(1, l[1] + 1))) > k)[0]))(ndi.label(m))
 gray = lambda I: cv2.cvtColor(I.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
 
@@ -120,10 +121,16 @@ def build(c, out):
     # face
     CE, aE = key(E); le = lum(CE); jy = c['jawTop']; jq, jn, jo = snap(c['jaw'], E, jy, (cx, y0), c['ears'][1] + 14 if c.get('jawExact') else None); rep['jaw'] = round(float(np.abs(jo).max()), 1); jc, jw = c['jawline']; mj = poly(jq + jn * jw, .4); mi = poly(jq - jn * c.get('inset', 3.2), 0) > .5
     lids = ((c['UL'], c['LL']), (c['UR'], c['LR'])); op = [poly(U + Q[::-1], .5) for U, Q in lids]; lashes = []; iris = []; skin = float(np.median(le[(aE > .99) & (op[0] + op[1] < .01) & (le > 150)])); hi, lo = c.get('lash', [skin * .84, skin * .38])
+    fine = c.get('lidThin', 1) != 1
     for i, (U, Q) in enumerate(lids):
         x0, y0, x1, y1 = c['eyebox'][i]; k = c['lashJoin'][i]; B = [tuple(p) for p in c['lashLow'][i]]; U = [tuple(p) for p in U]; Q = [tuple(p) for p in Q]
         P = ([(x0, y0), (x1, y0), (x1, U[-1][1] + 3)] + U[::-1] + Q[1:k + 1] + B[::-1]) if i == 0 else ([(x1, y0), (x0, y0), (x0, U[0][1] + 3)] + U + Q[::-1][1:len(Q) - k] + B[::-1])
-        a = np.clip((hi - le) / (hi - lo), 0, 1) * poly(P, .45); core = big(ndi.binary_closing(a > .55, iterations=1), 90); a = a * blur(ndi.binary_dilation(core, iterations=2).astype(np.float32), .6).clip(0, 1); lashes.append(a); iris.append(c['iris'][i] if c.get('iris') else fit_iris(CE, op[i], i))
+        a = np.clip((hi - le) / (hi - lo), 0, 1) * poly(P, .45); core = big(ndi.binary_closing(a > .55, iterations=1), 90)
+        if fine:   # a low brow that reaches into the eye box is not a lash
+            lb, n = ndi.label(core); br = rect(c['brow'][i], 1) > .5; sz = ndi.sum(core, lb, range(1, n + 1)); core = np.isin(lb, [t for t in range(1, n + 1) if t == 1 + int(np.argmax(sz)) or (br & (lb == t)).sum() < .6 * sz[t - 1]])
+        a = a * blur(ndi.binary_dilation(core, iterations=2).astype(np.float32), .6).clip(0, 1)
+        if fine: z = poly([(x, y + 1.0) for x, y in Q] + [(x + (x - Q[len(Q) // 2][0]) * .12, y + c.get('lowLash', 9.5)) for x, y in Q[::-1]], 1.0); a = np.maximum(a, np.clip((skin * .93 - le) / (skin * .5), 0, 1) * z)   # the lower lashes close with the eye instead of staying on the skin
+        lashes.append(a); iris.append(c['iris'][i] if c.get('iris') else fit_iris(CE, op[i], i))
     rep['iris'] = iris; la = np.maximum(*lashes); m = np.zeros((H, W), np.float32)
     for b in c['eyebox'] + c['brow'] + c['crease'] + [c['nose'], c['mouthbox']]: m = np.maximum(m, rect(b, 2))
     for i, (U, Q) in enumerate(lids): m = np.maximum(m, (blur(np.maximum(lashes[i], op[i]), 4) > .02).astype(np.float32)); m = np.maximum(m, poly([(x, y - 3) for x, y in Q] + [(x, y + 12) for x, y in Q[::-1]], 2))
@@ -132,7 +139,7 @@ def build(c, out):
     left = []   # what is left of the iris and the white below the lid line must not stay on the skin when the eye closes
     for i_, (U, Q) in enumerate(lids):
         ex, ey, rx, ry = iris[i_]; near_ = poly([(x, y - 2) for x, y in Q] + [(x, y + 5) for x, y in Q[::-1]], 0) > .5; q = ((np.hypot((XX - ex) / rx, (YY - ey) / ry) < 1.05) & (YY < ey + ry + 3)) | (near_ & (le > skin + 5)); left.append(blur(ndi.binary_dilation(q, iterations=1).astype(np.float32), .7).clip(0, 1) if c.get('fit') else 0)
-    for i_, (U, Q) in enumerate(lids): z = poly([(x, y + 1.0) for x, y in Q] + [(x + (x - Q[len(Q) // 2][0]) * .12, y + c.get('lowLash', 9.5)) for x, y in Q[::-1]], 1.0) * (1 - np.clip(blur(la, 1) * 3, 0, 1)); ox0, ox1 = Q[0][0], Q[-1][0]; t_ = (XX - ox0) / (ox1 - ox0); t_ = t_ if i_ == 0 else 1 - t_; z = z * (ss(0, .16, t_) * ss(.03, .3, 1 - t_) if c.get('jawExact') else 1); z = z * (1 - left[i_]); FC = FC * (1 - z[..., None]) + CE * z[..., None]
+    for i_, (U, Q) in enumerate(lids): z = poly([(x, y + 1.0) for x, y in Q] + [(x + (x - Q[len(Q) // 2][0]) * .12, y + c.get('lowLash', 9.5)) for x, y in Q[::-1]], 1.0) * (1 - np.clip(blur(la, 1) * 3, 0, 1)); ox0, ox1 = Q[0][0], Q[-1][0]; t_ = (XX - ox0) / (ox1 - ox0); t_ = t_ if i_ == 0 else 1 - t_; z = z * (ss(0, .16, t_) * ss(.03, .3, 1 - t_) if c.get('jawExact') else 1); z = z * (0 if fine else 1 - left[i_]); FC = FC * (1 - z[..., None]) + CE * z[..., None]
     FC = FC * (1 - ln) + np.array(jc, np.float32) * ln; add('face', FC, face)
     # ears, with the earrings painted out
     e0, e1 = c['ears']; ear = aE * (1 - mj) * (YY > e0) * (YY < e1); EC = CE
@@ -159,8 +166,9 @@ def build(c, out):
         bad = (e < 1.06) & ((op[i] < .9) | (lashes[i] > .08) | (d < 2.2)) | (e > .97); j = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); ic = np.where(bad[..., None], ic[j[0], j[1]], ic)
         td = c.get('topShade', .55); t = ((1 - ss(ey - ry * .55, ey - ry * .1, YY)) * td * (op[i] < .9))[..., None]; ic = ic * (1 - t) + edge * t; rim = ss(.86, .97, e)[..., None] * .92; ic = ic * (1 - rim) + edge * rim; add('iris' + s, ic, 1 - ss(.975, 1.03, e))
         q = lashes[i]; so = (q > .85).astype(np.float32); f = blur(CE * so[..., None], 2.2) / np.maximum(blur(so, 2.2), 1e-3)[..., None]; j = ndi.distance_transform_edt(blur(so, 2.2) < .02, return_distances=False, return_indices=True); f = f[j[0], j[1]]; k = ss(.6, .95, q)[..., None]; add('lash' + s, CE * k + f * (1 - k), q)
-        br = rect(c['brow'][i], 1); a = ss(8, 34, blur(lum(base) - le, .5)) * br * (1 - np.clip(blur(q, 1) * 2, 0, 1)); lb, n = ndi.label(a > .5); sz = ndi.sum(a, lb, range(1, n + 1)); bm = lb == 1 + int(np.argmax(sz)); a = a * blur(ndi.binary_dilation(bm, iterations=2).astype(np.float32), .6).clip(0, 1); j = ndi.distance_transform_edt(a < .8, return_distances=False, return_indices=True); bc_ = np.where((a < .8)[..., None], blur(CE * (a >= .8)[..., None], 1.5) / np.maximum(blur((a >= .8).astype(np.float32), 1.5), 1e-3)[..., None], CE); bc_ = np.where((blur((a >= .8).astype(np.float32), 1.5) < .02)[..., None], CE[j[0], j[1]], bc_); add('brow' + s, bc_, a * (1 - c.get('browHair', .72) * np.clip(blur(aF, 1.2), 0, 1)))
+        br = rect(c['brow'][i], 1); a = ss(8, 34, blur(lum(base) - le, .5)) * br * (1 - np.clip(blur(q, 1) * 2, 0, 1)); lb, n = ndi.label(a > .5); sz = ndi.sum(a, lb, range(1, n + 1)); bm = lb == 1 + int(np.argmax(sz)); bm = ndi.binary_dilation(most(ndi.binary_opening(bm & (blur(le, .6) < skin * .62), np.ones((4, 3))))) if fine else bm; a = a * blur(ndi.binary_dilation(bm, iterations=2).astype(np.float32), .6).clip(0, 1); j = ndi.distance_transform_edt(a < .8, return_distances=False, return_indices=True); bc_ = np.where((a < .8)[..., None], blur(CE * (a >= .8)[..., None], 1.5) / np.maximum(blur((a >= .8).astype(np.float32), 1.5), 1e-3)[..., None], CE); bc_ = np.where((blur((a >= .8).astype(np.float32), 1.5) < .02)[..., None], CE[j[0], j[1]], bc_); add('brow' + s, bc_, a * (1 - c.get('browHair', .72) * np.clip(blur(aF, 1.2), 0, 1)))
         near = blur(ndi.binary_dilation((q > .12) | bm, iterations=2).astype(np.float32), .6); cr = ss(5, 20, diff) * rect(c['crease'][i], 2) * (1 - np.clip(near * 1.3, 0, 1)) * (1 - np.clip(blur(op[i], 1) * 3, 0, 1)) * (1 - ss(-6, -2, d))
+        if fine: cr = cr * (1 - ss(.7, .86, le / skin))   # the drawn line only, not the shade under the brow
         if c.get('jawExact'):   # one clean fold: drop the loose dashes around it
             lb, n = ndi.label(cr > .25, np.ones((3, 3))); wd = [np.ptp(np.where(lb == k)[1]) for k in range(1, n + 1)]; cr = cr * (blur(ndi.binary_dilation(lb == 1 + int(np.argmax(wd)), iterations=2).astype(np.float32), .7) if n and max(wd) > (U[-1][0] - U[0][0]) * .25 else 0)
         add('crease' + s, CE, np.maximum(cr, 1e-4 + .012 * (np.abs(XX - ex) < 3) * (np.abs(YY - U[12][1] + 14) < 3)))
@@ -180,8 +188,10 @@ def build(c, out):
         xs = np.where(mm.any(0))[0]; xa, xb = xs[0], xs[-1]; lowp = np.array([np.where(mm[:, x])[0][-1] for x in xs], np.float32); w_ = np.ones(len(xs)); u = (xs - xa) / (xb - xa) * 2 - 1
         for _ in range(8): pf = np.polyfit(u, lowp, 3, w=w_); r = lowp - np.polyval(pf, u); w_ = np.where(r > 1, .12, np.where(r < -3, .3, 1))
         sc = (LW * .93) / (xb - xa); X = (np.arange(LW) - LW * .035) / sc + xa; U_ = np.clip((X - xa) / (xb - xa) * 2 - 1, -1, 1); bs = np.polyval(pf, U_); up = max(0, float(max(np.polyval(pf, u_) - np.where(mm[:, x])[0][0] for x, u_ in zip(xs, u))) * sc / (MID - 6) - 1) if c.get('fit') else 0; rw = np.arange(LH, dtype=float) - MID; rw = np.where(rw < 0, rw * (1 + up * (rw / MID) ** 2), rw)   # high lash tips are pressed down into the strip
+        rw = rw / c.get('lidThin', 1)   # narrow eyes need a finer line than the laughing drawing has
         Yy = (rw[:, None] / sc + bs[None]).astype(np.float32); mx = np.repeat(X[None], LH, 0).astype(np.float32); A = cv2.remap(a.astype(np.float32), mx, Yy, cv2.INTER_CUBIC, borderValue=0).clip(0, 1); A = np.clip((cv2.GaussianBlur(A, (0, 0), 1.6) - .06) / .88, 0, 1)
         k = (mm & (a > .8)).astype(np.float32)[..., None]; num, den = cv2.GaussianBlur(C * k, (0, 0), 2.2), cv2.GaussianBlur(k[..., 0], (0, 0), 2.2)[..., None]; cl = np.where(den > .02, num / np.maximum(den, 1e-3), C[mm].mean(0)); cl = np.dstack([cv2.remap(cl[..., t].astype(np.float32), mx, Yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for t in range(3)])
+        if fine: A = A * (1 - ss(62, 100, lum(cl))) * np.interp(np.linspace(0, 1, LW), *(([0, .12, .8, .97], [.75, 1, 1, .35]) if s == 'L' else ([.03, .2, .88, 1], [.35, 1, 1, .75])))[None]   # no skin fold in the line, and a soft inner corner
         got[s] = Image.fromarray(np.dstack([cl, A * 255]).clip(0, 255).round().astype(np.uint8), 'RGBA'); rep['lid' + s] = [int(xa + x0), int(xb + x0)]
     if c.get('lidMirror'): a, b = c['lidMirror']; got[b] = got[a].transpose(Image.FLIP_LEFT_RIGHT)
     for s in 'LR': put(got[s], f'{out}/lid{s}.webp', quality=94, method=5, exact=True)

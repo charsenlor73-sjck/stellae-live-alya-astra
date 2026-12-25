@@ -2,7 +2,7 @@
 
 Copyright © 2026 Stellae. All rights not granted here are reserved.
 
-This covers the **characters**, not the code: everything in `characters/`, `docs/` and `assets/`, the picture `tools/template.png`, the character Stellae (星黎) with her name and design, and any picture or video made with them. The MIT licence in `LICENSE` covers the code only.
+This covers the **characters**, not the code: everything in `characters/`, `docs/`, `examples/` and `assets/`, the picture `tools/template.png`, the character Stellae (星黎) with her name and design, and any picture or video made with them. The MIT licence in `LICENSE` covers the code only.
 
 **You may, without asking and without charge**
 
@@ -30,7 +30,7 @@ If you break these terms, the permission ends and the material has to be removed
 
 版权所有 © 2026 Stellae，保留本文没有明确给出的一切权利。
 
-本说明管的是**角色**，不是代码：`characters/`、`docs/`、`assets/` 里的全部内容，`tools/template.png`，星黎的名字和形象，以及用它们做出来的图片和视频。`LICENSE` 里的 MIT 只管代码。
+本说明管的是**角色**，不是代码：`characters/`、`docs/`、`examples/`、`assets/` 里的全部内容，`tools/template.png`，星黎的名字和形象，以及用它们做出来的图片和视频。`LICENSE` 里的 MIT 只管代码。
 
 **可以，不用问、不收费：** 配合本软件使用、截图、录视频并免费分享，请注明“角色：Stellae Live”；做非商业的二次创作，包括改图层、换衣服；在复刻仓库里保留素材并附上本说明；把 `tools/template.png` 当构图参考，画自己的角色。
 

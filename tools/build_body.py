@@ -252,7 +252,7 @@ def build(c, out):
         if info[nm]: info[nm]['free'] = bool(free[i])
     J = dict(layers=layers, F=dict(map=mapd, foot=round(foot * s + o[1], 1), hip=hip, waist=waist, hem=round(hem, 1), L=info['L'], R=info['R'])); J.update(armsBehind=True) if c.get('armsBehind') else None
     if c.get('fit'):   # own proportions: where neck, chest and shoulders are, and how far the body moves
-        J['fit'] = c['fit']; q = lambda v: round(chy + v * un, 1); J['F']['fit'] = dict(lift=-105, k=c.get('move', un * c['fit'][0] * 1.15), neck=q(60), top=q(220), chest=q(290), cw=190 * un, sh=q(540), shw=330 * un, half=round(waist + 90 * un), face=q(330)); nk = [q(60), 88 * un, 98 * max(un, .62), 32 * max(un, .62)]
+        J['fit'] = c['fit']; q = lambda v: round(chy + v * un, 1); small = un < .8; J['F']['fit'] = dict(lift=-105 if small else 20, k=c.get('move', un * c['fit'][0] * 1.15 if small else 1), neck=q(60), top=q(220), chest=q(290), cw=190 * un, sh=q(540), shw=330 * un, half=round(waist + 90 * un), face=q(330) if small else 900); nk = [q(60), 88 * un, 98 * max(un, .62), 32 * max(un, .62)]
         for k in ('body_full', 'body_bust'): layers[k]['nk'] = nk
     json.dump(J, open(f'{out}/body.json', 'w'), ensure_ascii=False)
     return rep, J['F']['L'], J['F']['R']
