@@ -119,7 +119,7 @@ def main():
             time.sleep(1)
         with sem:
             t0 = time.time(); a = [x for s in J[k][0] for x in ('-i', src(s))]
-            with open(f'{d}/prompts/{k}.log', 'w') as f: subprocess.run(['codex', 'exec', '--disable', 'plugins', '--skip-git-repo-check', '-s', 'workspace-write', *a, '-'], input=J[k][1], text=True, stdout=f, stderr=f, cwd=d)
+            with open(f'{d}/prompts/{k}.log', 'w') as f: subprocess.run(['codex', 'exec', '-m', 'gpt-6.3-astra', '-c', 'model_reasoning_effort="max"', '--disable', 'plugins', '--skip-git-repo-check', '-s', 'workspace-write', *a, '-'], input=J[k][1], text=True, stdout=f, stderr=f, cwd=d)
             if not os.path.exists(out): bad.add(k)
             if k == 'body_arms' and p.get('head') and k not in bad: arms_crop(d)
             print(f'{k:11s}', 'ok' if k not in bad else f'FAILED, see prompts/{k}.log', f'{time.time() - t0:.0f}s', flush=True)
