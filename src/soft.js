@@ -23,8 +23,8 @@ export function softGL(cv) {
   const buf = document.createElement('canvas'), bg = buf.getContext('2d'), U = {}; let W = 0, H = 0, img, px, prog, tex, vb, ib, lines = [], area = 42e4, t0 = 0, slow = 0, n = 0;
 
   function fit() { // pick the inner resolution, and move it only when it is clearly too slow or too fast
-    if (++n % 24 === 0) { if (slow > BUDGET * 1.25) area = Math.max(MIN, area * Math.max(.5, BUDGET / slow)); else if (slow < BUDGET * .55) area = Math.min(MAX, area * 1.3) }
-    const k = Math.min(1, Math.sqrt(area / (cv.width * cv.height))), w = Math.max(1, Math.round(cv.width * k)), h = Math.max(1, Math.round(cv.height * k));
+    if (!gl.fixed && ++n % 24 === 0) { if (slow > BUDGET * 1.25) area = Math.max(MIN, area * Math.max(.5, BUDGET / slow)); else if (slow < BUDGET * .55) area = Math.min(MAX, area * 1.3) }
+    const k = gl.fixed ? 1 : Math.min(1, Math.sqrt(area / (cv.width * cv.height))), w = Math.max(1, Math.round(cv.width * k)), h = Math.max(1, Math.round(cv.height * k));
     if (w !== W || h !== H) { W = buf.width = w; H = buf.height = h; img = bg.createImageData(W, H); px = new Uint32Array(img.data.buffer) }
   }
 

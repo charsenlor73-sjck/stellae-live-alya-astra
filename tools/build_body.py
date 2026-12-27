@@ -59,6 +59,27 @@ def drift(I, B, m, w, h, tol):   # small shift between two drawings of the same 
     return (T, [n, q, round(float(d), 1)]) if n >= 16 and d < 30 else (np.eye(2, 3), [n, q, 'as drawn'])
 grid_y, grid_x = np.mgrid[0:H, 0:W].astype(np.float32)
 
+def arm_poses(c):
+    """Look for optional isolated arms beside full.png, even with an older measured recipe."""
+    poses = {name: dict(pose) for name, pose in c.get('poses', {}).items()}
+    for name, side, file in (
+        ('point', 'L', 'point_arm.png'), ('ojou', 'L', 'ojou_arm.png'),
+        ('cover', 'L', 'cover_arm.png'), ('guardL', 'L', 'guard_armL.png'),
+        ('guardR', 'R', 'guard_armR.png'),
+    ):
+        path = os.path.join(os.path.dirname(c['full']), file)
+        if os.path.isfile(path):
+            poses.setdefault(name, dict(arm=path, side=side, **c.get('poseFit', {}).get(name, {})))
+    return poses
+
+def forearm_region(shoulder, elbow, hand, span):
+    """Bisect a folded elbow for a default front pass. A traced polygon can refine it."""
+    unit = lambda v: v / max(np.linalg.norm(v), 1e-6)
+    normal = unit(unit(hand - elbow) - unit(shoulder - elbow))
+    tangent = np.array([-normal[1], normal[0]]) * span
+    ahead = normal * span
+    return [elbow - tangent, elbow + tangent, elbow + tangent + ahead, elbow - tangent + ahead]
+
 def build(c, out):
     os.makedirs(out, exist_ok=True); full, bare, bust = rd(c['full']), rd(c['bare']), rd(c['bust']); mono = c.get('mono', False); h0, w0 = full.shape[:2]; rep = {}; off = c.get('off', [0, 0]); un = c.get('unit', 1); chy = c.get('chin', 640)   # un: size of the body next to the head (1 = usual, small for a big head on a small body)
     m = np.zeros((h0, w0), np.uint8); m[int(h0 * .24):] = 255; T, n, q = similar(bare, full, m, m, 2.0); rep['headless'] = [n, q, round(float(np.hypot(T[0, 0], T[1, 0])), 4)]; bare = cv2.warpAffine(bare, T, (w0, h0), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
@@ -148,22 +169,35 @@ def build(c, out):
     # poses: the same body with one arm redrawn. They also show us what is behind that arm.
     if sp: arm = np.array([(zone[i] & (la > .3)) | (zone[i] & near(A, 3)) for i in (0, 1)])
     P = {}
-    for pn, p in c.get('poses', {}).items():
-        C, al = lo(p.get('file') or p['arm'], 'pose ' + pn); P[pn] = (0 if p['side'] == 'L' else 1, tn(C), al)
-    for sd, pC, pa in P.values():   # whatever is gone when the arm is up was part of the arm
-        if info['LR'[sd]] is None or c.get('armDark') or sp: continue
+    poses = arm_poses(c)
+    for pn, p in poses.items():
+        C, al = lo(p.get('file') or p['arm'], 'pose ' + pn, bool(sp and not p.get('file')))
+        P[pn] = (0 if p['side'] == 'L' else 1, tn(C), al)
+    for pn, (sd, pC, pa) in P.items():   # Only a complete alternate body is evidence of uncovered cloth.
+        if info['LR'[sd]] is None or c.get('armDark') or sp or not poses[pn].get('file'): continue
         v = ndi.binary_opening((la > .5) & (pa < .3) & ((xx < cx) if sd == 0 else (xx > cx)) & (Y > info['LR'[sd]]['sh'][1] + 120) & (Y < info['LR'[sd]]['hand'][1] + 260), iterations=1); arm[sd] |= ndi.binary_dilation(v, iterations=1) & A & near(arm[sd], 34)
     coC, coA = lC.copy(), la.copy(); free = [any(v[0] == i for v in P.values()) and info['LR'[i]] is not None for i in (0, 1)]; pose = {}; zoneA = np.zeros((h0, w0), np.float32)
     for pn, (sd, pC, pa) in P.items():
         if info['LR'[sd]] is None: continue
-        p = c['poses'][pn]; nf = info['LR'[sd]]; half = (xx < cx) if sd == 0 else (xx > cx)
+        p = poses[pn]; nf = info['LR'[sd]]; half = (xx < cx) if sd == 0 else (xx > cx)
         if p.get('arm'):   # the raised arm alone
-            pC, pa = lo(p['arm'], 'arm ' + pn, bool(sp)); pC = tn(pC); new = largest((pa > .5) & half); pa = pa * near(new, 6); P[pn] = (sd, pC, pa)
+            if p.get('file'):  # A recipe may supply both an alternate torso and an isolated arm.
+                pC, pa = lo(p['arm'], 'arm ' + pn, bool(sp))
+                pC = tn(pC)
+            # Choose by shoulder side, then keep the whole connected hand across the centre line.
+            labels, count = ndi.label(pa > .5)
+            sizes = ndi.sum(half, labels, range(1, count + 1))
+            if not count or not max(sizes): raise ValueError(f"No arm on side {p['side']} in {p['arm']}")
+            new = labels == 1 + int(np.argmax(sizes))
+            pa = pa * near(new, 6)
         tor = A & ~arm[sd]; sh = np.array([(nf['sh'][0] - o[0]) / s, (nf['sh'][1] - o[1]) / s]); dk = c.get('armDark'); over = ((np.abs(blur(pC, 1) - blur(lC, 1)).max(2) > 40) & (blur(pC, .8).mean(2) < dk[0])) if dk else False; new = new if p.get('arm') else largest(ndi.binary_opening((pa > .5) & (~tor | over) & half & ((blur(pC, .8).mean(2) < dk[0]) | (Y < dk[1]) if dk else True) & (Y < 2600) & ((yy < p['el'][1] + 14) if p.get('el') else True), iterations=1)); ys, xs = np.where(new)
         yb = np.sort(ys)[-max(10, len(ys) // 40):].mean(); el = np.array(p['el'], float) if p.get('el') else np.array([xs[ys > yb - 10].mean(), yb - 10]); 
         far = np.argmax(-(ys - el[1]) + np.abs(xs - sh[0]) * .8); hd = np.array([xs[far], ys[far]], float)
+        if p.get('hand'): hd = np.array(p['hand'], float)
         if sp and not p.get('el'):   # with a wide sleeve the lowest point is the cuff, not the elbow: use the lengths of the hanging arm
             pt = lambda k: np.array([(nf[k][0] - o[0]) / s, (nf[k][1] - o[1]) / s]); r1, r2, D_ = np.hypot(*(pt('el') - sh)), np.hypot(*(pt('hand') - pt('el'))), hd - sh; dd = np.hypot(*D_); f_ = max(1., dd / (r1 + r2) * 1.02); r1, r2 = r1 * f_, r2 * f_; a_ = np.clip((r1 ** 2 - r2 ** 2 + dd ** 2) / (2 * dd), -r1, r1); u_ = D_ / dd; n_ = np.array([-u_[1], u_[0]]); n_ = n_ if n_[1] > 0 else -n_; e_ = sh + u_ * a_ + n_ * np.sqrt(max(0, r1 ** 2 - a_ ** 2)); el = e_ if np.hypot(*(e_ - el)) * s > 130 * un else el
+        if pn in ('ojou', 'cover', 'guardL', 'guardR') and 'fore' not in p:
+            p['fore'] = forearm_region(sh - p.get('offset', [0, 0]), el, hd, 2 * max(w0, h0))
         diff_ = (np.abs(blur(pC, 1.5) - blur(lC, 1.5)).max(2) > 46) & (pa > .5); up = (new | (near(arm[sd], 1) & (yy < el[1] + 5)) | (diff_ & half & (yy < el[1] + 8) & near(new | arm[sd], 12) & (yy > sh[1] + 20 / s))) & (pa > .05); up = largest(ndi.binary_closing(up, iterations=2) & (pa > .05)) if not p.get('arm') else near(new, 5); pose[pn] = dict(sd=sd, el=el, hd=hd, C=pC, a=pa * blur(up.astype(np.float32), .8).clip(0, 1), up=up)
     # a redrawn arm often comes back in a slightly different skin tone: bring it to the tone of the first drawing
     for pn, q in pose.items():
@@ -174,7 +208,11 @@ def build(c, out):
         free = [info[k] is not None for k in 'LR']; u = near(arm[0] | arm[1], 9); z = blur(u.astype(np.float32), 2.5)[..., None]; coC = lC * (1 - z) + tn(nC) * z; coA = (la * (1 - z[..., 0]) + nA * z[..., 0]) * blur(near(nA > .3, 3).astype(np.float32), .8)
     for sd in (0, 1):
         if not free[sd] or sp: continue
-        pn = max((k for k in pose if pose[k]['sd'] == sd), key=lambda k: (near(arm[sd], 4) & ~near(pose[k]['up'], 3)).sum()); q = pose[pn]; tor = A & ~arm[sd]; z = near(arm[sd], c.get('swap', 4)) & (~tor | (near(arm[sd], c['swap']) if c.get('swap') else False)); hid = near(q['up'], 3); shy = info['LR'[sd]]['sh'][1]; keep = arm[sd] & near(tor, 5) & (Y < shy + 260); zf = blur((z | (near(arm[sd], 2))).astype(np.float32), .9).clip(0, 1); _, pC, pa = P[pn]
+        choices = [k for k in pose if pose[k]['sd'] == sd]
+        bodies = [k for k in choices if poses[k].get('file')]
+        pn = max(bodies or choices, key=lambda k: (near(arm[sd], 4) & ~near(pose[k]['up'], 3)).sum()); q = pose[pn]; tor = A & ~arm[sd]; z = near(arm[sd], c.get('swap', 4)) & (~tor | (near(arm[sd], c['swap']) if c.get('swap') else False)); hid = near(q['up'], 3); shy = info['LR'[sd]]['sh'][1]; keep = arm[sd] & near(tor, 5) & (Y < shy + 260); zf = blur((z | (near(arm[sd], 2))).astype(np.float32), .9).clip(0, 1); _, pC, pa = P[pn]
+        if not bodies:  # A lone keyed arm gives no information about the hidden torso.
+            zf *= near(arm[sd], 1)
         ra = np.where(hid, 0, pa); coC = coC * (1 - zf[..., None]) + pC * zf[..., None]; a1 = coA * (1 - zf) + ra * zf; coC = np.where(keep[..., None], lC, coC); coA = np.where(keep, la, a1); zoneA = np.maximum(zoneA, blur(near(arm[sd], 3).astype(np.float32), 1.5))
     # weights for what stays in the body: cloth, plus any arm that could not be separated
     wa = []
@@ -226,14 +264,43 @@ def build(c, out):
                     ok_ = ~np.isnan(el_[:, 0]); eL, eR = [ndi.gaussian_filter1d(np.interp(yy1, yy1[ok_], el_[ok_, k]), 6) for k in (0, 1)]; dk_ = 1 - ss(yb_ - Y0, yb_ - Y0 + 520, yy1); xx1 = np.arange(w_, dtype=np.float32)[None]; u_ = np.clip((xx1 - (eL + q_[0] * dk_)[:, None]) / np.maximum((eR + q_[1] * dk_ - eL - q_[0] * dk_)[:, None], 8), 0, 1); mx_ = (xx1 - dk_[:, None] * (q_[0][:, None] * (1 - u_) + q_[1][:, None] * u_)).astype(np.float32); my_ = np.repeat(yy1[:, None], w_, 1); C = cv2.remap(C, mx_, my_, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 255); al = cv2.remap(al, mx_, my_, cv2.INTER_LINEAR, borderValue=0)
         H_ = np.zeros((h_, w_, 3), np.float32); hA = np.zeros((h_, w_), np.float32); x0, x1, y1 = max(0, X0), min(W, X1), min(H, Y1); H_[:y1 - Y0, x0 - X0:x1 - X0] = (haC if sp else hC)[Y0:y1, x0:x1]; hA[:y1 - Y0, x0 - X0:x1 - X0] = (hlim[sd] * fade if sp else hb * blur(mh.astype(np.float32), .9))[Y0:y1, x0:x1]; C = np.where(hA[..., None] > .003, H_ * hA[..., None] + C * (1 - hA[..., None]), C); al = hA + al * (1 - hA); armL.append((nm, C, al, (X0, Y0)))
     low = coA * np.maximum(ss(cut - 30, cut + 5, Y), zoneA * ss(700, 760, Y)); layers['body_full'] = save('body_full', lC if not any(free) else coC, low, s, o); layers['body_bust'] = save('body_bust', chin(hbody[0] if sp else hC, grid_y, grid_x), hcore, 1, (0, 0))
-    for nm, C, al, of in armL: layers['arm' + nm] = dict(save('arm' + nm, C, al, 1, of), side=nm)
+    for nm, C, al, of in armL:
+        layer = dict(save('arm' + nm, C, al, 1, of), side=nm)
+        if 'armFront' in c:  # hands over skirt, upper arms under puff sleeves
+            y = c['armFront']
+            layer['fore'] = [[0, y], [1, y], [1, 1], [0, 1]]
+        layers['arm' + nm] = layer
     if sp and not c.get('armsBehind'):   # the raised arm starts at the same shoulder: where the dress or the chest lies over the resting arm, it lies over this one too
         for q in pose.values():
             q['a'] = q['a'] * (1 - blur((A & ~near(lim[q['sd']] > .4, 1) & (Y < info['LR'[q['sd']]]['sh'][1] + 270 * un)).astype(np.float32), 1.2))
             sy_ = info['LR'[q['sd']]]['sh'][1]; q['a'] = q['a'] * (1 - (1 - ss(1, 30 * un, cv2.distanceTransform((q['a'] > .5).astype(np.uint8), cv2.DIST_L2, 5) * s)) * blur((nA > .9).astype(np.float32), 1) * (1 - ss(sy_ + 120 * un, sy_ + 220 * un, Y)))
     if sp and c.get('armsBehind'):
-        for q in pose.values(): sy_ = info['LR'[q['sd']]]['sh'][1]; q['a'] = q['a'] * (1 - (1 - ss(190 * un, 250 * un, np.hypot(X - info['LR'[q['sd']]]['sh'][0], Y - sy_))) * (1 - blur(ndi.binary_erosion(A, iterations=1).astype(np.float32), .8)))
-    for pn, q in pose.items(): layers[f'arm_{pn}'] = dict(save('arm_' + pn, q['C'], q['a'], s, o), side='LR'[q['sd']], pose=pn, el=[round(q['el'][0] * s + o[0], 1), round(q['el'][1] * s + o[1], 1)], hand=[round(q['hd'][0] * s + o[0], 1), round(q['hd'][1] * s + o[1], 1)])
+        silhouette = blur(ndi.binary_erosion(A, iterations=1).astype(np.float32), .8)
+        for pn, q in pose.items():
+            shx, shy = info['LR'[q['sd']]]['sh']
+            p = poses[pn]
+            dx, dy = p.get('offset', [0, 0])
+            shoulder = 1 - ss(190 * un, 250 * un, np.hypot(X + dx*s - shx, Y + dy*s - shy))
+            # The hand can overlap the shoulder in projection. Only trim the upper arm.
+            if p.get('fore'):
+                fore = np.zeros_like(shoulder)
+                cv2.fillPoly(fore, [np.int32(p['fore'])], 1)
+                shoulder *= 1 - fore
+            mask = np.float32([[1, 0, -dx], [0, 1, -dy]])
+            q['a'] *= 1 - shoulder * (1 - cv2.warpAffine(silhouette, mask, (w0, h0)))
+    for pn, q in pose.items():
+        p = poses[pn]
+        origin = o + np.array(p.get('offset', [0, 0])) * s
+        layer = save('arm_' + pn, q['C'], q['a'], s, origin)
+        joint = lambda pt: (pt * s + origin).round(1).tolist()
+        layer.update(side='LR'[q['sd']], pose='guard' if pn in ('guardL', 'guardR') else pn,
+                     el=joint(q['el']), hand=joint(q['hd']))
+        # A bent forearm can lie in front of the face while its shoulder stays under
+        # the sleeve. Store the boundary in texture space so rescaling is lossless.
+        if p.get('fore'):
+            uv = (np.array(p['fore']) * s + origin - [layer['x'], layer['y']]) / [layer['w'], layer['h']]
+            layer['fore'] = uv.round(5).tolist()
+        layers['arm_' + pn] = layer
     # things that hang behind the body: long hair, wings, a tail. Drawn enlarged from a crop of the full drawing.
     for kind, e in c.get('behind', {}).items():
         I, B_, cr = rd(e['file']), rd(e['from']), json.load(open(e['crop'])); u = np.full((H, W), 255, np.uint8); k0 = cr['side'] / W; Tx = np.eye(2, 3)

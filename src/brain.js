@@ -3,21 +3,30 @@
                                                     emotion · strength · gesture (optional)
    The tag never reaches the screen or the voice. The stream is cut into beats as it arrives, so she starts to act and speak
    after the first sentence, not after the whole answer. */
-export const EMOTIONS = ['neutral', 'listening', 'thinking', 'smile', 'happy', 'surprised', 'shy', 'tender', 'pout', 'sad', 'proud'];
-export const GESTURES = ['nod', 'shake', 'tilt', 'lean', 'bounce', 'breathe', 'gaze', 'away', 'wave', 'talk'];
-const LIKE = {joy: 'happy', joyful: 'happy', excited: 'happy', laugh: 'happy', love: 'tender', caring: 'tender', gentle: 'tender', comfort: 'tender', worried: 'sad', concerned: 'sad', cry: 'sad', angry: 'pout', annoyed: 'pout', curious: 'listening', attentive: 'listening', confused: 'thinking', embarrassed: 'shy', blush: 'shy', surprise: 'surprised', shocked: 'surprised', smug: 'proud', confident: 'proud', calm: 'neutral', playful: 'smile'};
+export const CORE = ['neutral', 'sigh', 'surprised', 'shy', 'proud', 'tender', 'angry', 'shock', 'deadpan', 'sad', 'contempt', 'tease', 'panic'];
+export const EMOTIONS = [...CORE, 'listening', 'thinking', 'smile', 'happy', 'pout'];
+export const STUDIO_GESTURES = ['point', 'ojou', 'cover', 'guard', 'polite', 'wave', 'talk', 'glance'];
+export const needsArm = name => STUDIO_GESTURES.includes(name) && name !== 'polite' && name !== 'glance';
+export const GESTURES = ['nod', 'shake', 'tilt', 'lean', 'bounce', 'breathe', 'gaze', 'away', 'breeze', ...STUDIO_GESTURES];
+const LIKE = {joy: 'happy', joyful: 'happy', excited: 'happy', laugh: 'happy', love: 'tender', warm: 'tender', caring: 'tender', gentle: 'tender', comfort: 'tender', worried: 'sad', concerned: 'sad', cry: 'sad', annoyed: 'pout', curious: 'listening', attentive: 'listening', confused: 'thinking', thoughtful: 'thinking', embarrassed: 'shy', blush: 'shy', surprise: 'surprised', shocked: 'shock', smug: 'proud', confident: 'proud', calm: 'neutral', playful: 'tease'};
+export const emotionName = name => EMOTIONS.includes(name) ? name : Object.hasOwn(LIKE, name) ? LIKE[name] : undefined;
 
 export function systemPrompt(ch, lang, memory = []) {
   const now = new Date, zh = lang === 'zh';
+  const poses = new Set(ch.looks?.flatMap(l => l.layers?.map(a => a.pose) || []));
+  const gestures = GESTURES.filter(g => !needsArm(g) || poses.has(g));
+  const directions = {wave:'wave to greet', talk:'talk for an open palm', point:'point with proud',
+    ojou:'ojou with tease', cover:'cover with panic', guard:'guard when recoiling'};
+  const examples = Object.entries(directions).filter(([name]) => poses.has(name)).map(([,text]) => text);
   return `${ch.persona[lang]}
 
 You are on screen as an animated character with a face, a body and a voice. The person sees and hears you act while you talk.
 
 HOW TO WRITE
-- Put a tag before every sentence: [emotion strength gesture]. Example: [smile 0.8 wave] ${zh ? '你来啦！' : 'You came!'} [listening 0.6 tilt] ${zh ? '今天过得怎么样？' : 'How was your day?'}
+- Put a tag before every sentence: [emotion strength gesture]. Example: [smile 0.8 ${poses.has('wave') ? 'wave' : 'nod'}] ${zh ? '你来啦！' : 'You came!'} [listening 0.6 tilt] ${zh ? '今天过得怎么样？' : 'How was your day?'}
 - emotion is one of: ${EMOTIONS.join(', ')}
 - strength is 0.3 to 1.
-- gesture is optional: ${GESTURES.join(', ')}. (wave = greeting or goodbye, talk = open palm while explaining, lean = come closer, gaze = hold eye contact, away = look aside)
+- Optional gesture choices are ${gestures.join(', ')}. Use glance for a sidelong look and polite for a reserved stance.${examples.length ? ' Try ' + examples.join(', ') + '.' : ''}
 - Let the feeling change as the thought changes. Use a gesture on about half of the sentences.
 - When you learn something worth remembering about the person (name, likes, plans, worries), add [remember: one short fact] at the very end. Never mention doing this.
 
@@ -48,7 +57,7 @@ export class BeatParser {
     }
   }
   tag(raw) {
-    const w = raw.toLowerCase().split(/[\s,，·|/]+/); let e = w[0]; e = EMOTIONS.includes(e) ? e : LIKE[e]; const g = w.find(x => GESTURES.includes(x)) || ''; if (!e && !g) return null;
+    const w = raw.toLowerCase().split(/[\s,，·|/]+/), e = emotionName(w[0]), g = w.find(x => GESTURES.includes(x)) || ''; if (!e && !g) return null;
     const n = parseFloat(w.find(x => /^[\d.]+$/.test(x))); return {emotion: e || this.cur.emotion, strength: Math.min(1, Math.max(.3, n || .7)), gesture: g, tag: raw};
   }
   /* cut at sentence ends, so the voice can start early. Very short pieces ("Wow!") stay with the next sentence, and an ellipsis is a pause, not an end */

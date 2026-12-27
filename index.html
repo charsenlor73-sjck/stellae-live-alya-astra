@@ -16,6 +16,7 @@
   <a class="pill" href="https://github.com/Rloyd/stellae-live" target="_blank" rel="noopener">GitHub</a>
 </header>
 <main>
+  <div id="rail">
   <aside id="left">
     <h3 data-t="characters"></h3><div id="chars"></div>
     <div id="looks"></div>
@@ -24,6 +25,39 @@
     <div class="two"><button id="imp" class="wide" data-t="import"></button><button id="exp" class="wide" data-t="export"></button></div>
     <input id="file" type="file" accept=".zip" hidden>
   </aside>
+  <section id="studio" hidden aria-label="Alya Expression &amp; Gesture Studio">
+    <button id="studioToggle" aria-expanded="false" aria-controls="studioControls">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+      <span>艾莉表情 / 动作快捷测试栏<small>Alya Expression &amp; Gesture Studio</small></span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+    </button>
+    <div id="studioControls" hidden>
+      <div class="studioGroup">
+        <h3>表情 <small>Expression</small></h3><div id="studioExpressions"></div>
+      </div>
+      <div class="studioGroup">
+        <h3>动作 <small>Gesture</small></h3><div id="studioGestures"></div>
+      </div>
+      <div class="studioGroup">
+        <h3>叠加 <small>Effects</small></h3>
+        <div id="studioCheek">
+          <button data-cheek="0" title="No blush">无</button>
+          <button data-cheek="1" title="Soft blush">1档轻红晕</button>
+          <button data-cheek="2" title="Heavy blush with hatching">2档满脸斜线红晕</button>
+        </div>
+        <div id="studioEffects"><button data-effect="shadow">蔑视暗影 Shadow</button><button data-effect="sweat">汗滴 Sweat</button></div>
+      </div>
+      <div class="studioGroup">
+        <h3>镜头 <small>Camera</small></h3>
+        <div id="studioCamera"><button data-camera="full">全身 Full</button><button data-camera="bust">半身 Bust</button><button data-camera="face" title="面部近景">面部近景 Face</button></div>
+      </div>
+      <div id="studioActions">
+        <button id="resetRest">静止待机态对照 · Reset Rest</button>
+        <button id="resumeLive" title="恢复互动 · Resume live" aria-label="恢复互动 · Resume live" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6Z"/></svg></button>
+      </div>
+    </div>
+  </section>
+  </div>
   <section id="stage">
     <canvas id="cv"></canvas>
     <div id="who"><b></b><span></span><small></small></div>

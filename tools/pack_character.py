@@ -3,7 +3,9 @@
 Reads profile.json (name, persona, voice, mouth ... written by hand), head/head.json and looks/<look>/body.json."""
 import json, os, sys
 d = os.path.abspath(sys.argv[1]); rd = lambda p: json.load(open(os.path.join(d, p), encoding='utf-8')); pf = rd('profile.json'); hd = rd('head/head.json')
-ORDER = ['ears', 'face', 'blush', 'nose', 'whiteL', 'whiteR', 'irisL', 'irisR', 'shade', 'creaseL', 'lashL', 'creaseR', 'lashR', 'hair_sideL', 'hair_sideR', 'earringL', 'earringR', 'hair_bangs', 'hair_top', 'browL', 'browR', 'pin', 'bunny']
+ORDER = ['ears', 'face', 'blush', 'blush_soft', 'blush_heavy', 'nose', 'whiteL', 'whiteR', 'irisL', 'irisR',
+         'shade', 'creaseL', 'lashL', 'creaseR', 'lashR', 'eye_shadow', 'hair_sideL', 'hair_sideR',
+         'earringL', 'earringR', 'hair_bangs', 'hair_top', 'browL', 'browR', 'sweat', 'pin', 'bunny']
 def rescale(o, k, b):
     "a big head on a small body: the pictures keep the size they were drawn in, the numbers move onto the rig, where every head has the same height"
     X, Y, S = lambda v: round(637 + (v - 637) * k, 2), lambda v: round(v * k + b, 2), lambda v: round(v * k, 2); P = lambda p: [X(p[0]), Y(p[1]), *[S(v) for v in p[2:]]]

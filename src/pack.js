@@ -18,11 +18,25 @@ export async function unzip(blob) {
   return F;
 }
 const files = ch => [...new Set([...ch.head.back, ...ch.head.front, ...ch.looks.flatMap(l => l.layers)].map(l => l.src).concat(Object.values(ch.head.lids), ch.looks.filter(l => l.F).map(l => l.F.map.file)))];
-export async function exportPack(ch) { const {dir, ...json} = ch, enc = new TextEncoder, list = files(ch), data = await Promise.all(list.map(async f => new Uint8Array(await (await fetch(/^(blob|data):/.test(f) ? f : dir + f)).arrayBuffer()))); return zip([['character.json', enc.encode(JSON.stringify(json))], ...list.map((f, i) => [f, data[i]])]) }
+// Keep the on-disk names separate from the temporary blob URLs used by the player.
+// Re-exporting a dropped pack must not bake in the UI's "pack-" prefix or avatar.
+const manifests = new WeakMap();
+export async function exportPack(ch) {
+  const {dir, ...local} = ch, manifest = manifests.get(ch) ?? local;
+  const names = files(manifest), sources = files(ch);
+  const data = await Promise.all(sources.map(async f =>
+    new Uint8Array(await (await fetch(/^(blob|data):/.test(f) ? f : dir + f)).arrayBuffer())));
+  return zip([['character.json', new TextEncoder().encode(JSON.stringify(manifest))],
+    ...names.map((name, i) => [name, data[i]])]);
+}
 /* Text from a pack is only ever shown as text and pictures are only ever decoded as pictures. */
 export async function importPack(blob) {
   const F = await unzip(blob), k = [...F.keys()].find(n => /(^|\/)character\.json$/.test(n)); if (!k) throw new Error('character.json is missing'); const root = k.slice(0, -14), ch = JSON.parse(new TextDecoder().decode(F.get(k))); if (!String(ch.format).startsWith('stellae-character/') || !ch.head || !ch.looks?.length) throw new Error('not a Stellae Live character');
-  const U = {}, url = f => U[f] ||= (() => { const d = F.get(root + f); if (!d) throw new Error('missing picture: ' + f); return URL.createObjectURL(new Blob([d], {type: f.endsWith('.png') ? 'image/png' : 'image/webp'})) })();
+  const manifest = structuredClone(ch);
+  const U = Object.create(null), url = f => U[f] ||= (() => { const d = F.get(root + f); if (!d) throw new Error('missing picture: ' + f); return URL.createObjectURL(new Blob([d], {type: f.endsWith('.png') ? 'image/png' : 'image/webp'})) })();
   for (const l of [...ch.head.back, ...ch.head.front, ...ch.looks.flatMap(l => l.layers)]) l.src = url(l.src); for (const s in ch.head.lids) ch.head.lids[s] = url(ch.head.lids[s]); for (const l of ch.looks) if (l.F) l.F.map.file = url(l.F.map.file);
-  const both = (o, d) => ({en: String(o?.en || o?.zh || d), zh: String(o?.zh || o?.en || d)}); return {...ch, id: 'pack-' + String(ch.id).replace(/[^\w-]/g, ''), name: both(ch.name, 'Guest'), tagline: both(ch.tagline, ''), credit: both(ch.credit, ''), persona: both(ch.persona, 'You are a friendly character.'), greeting: both(ch.greeting, '[smile 0.7 wave] Hi!'), color: /^#[0-9a-f]{6}$/i.test(ch.color) ? ch.color : '#8f7bff', dir: '', pack: true};
+  const both = (o, d) => ({en: String(o?.en || o?.zh || d), zh: String(o?.zh || o?.en || d)});
+  const guest = {...ch, id: 'pack-' + String(ch.id).replace(/[^\w-]/g, ''), name: both(ch.name, 'Guest'), tagline: both(ch.tagline, ''), credit: both(ch.credit, ''), persona: both(ch.persona, 'You are a friendly character.'), greeting: both(ch.greeting, '[smile 0.7 wave] Hi!'), color: /^#[0-9a-f]{6}$/i.test(ch.color) ? ch.color : '#8f7bff', dir: '', pack: true};
+  manifests.set(guest, manifest);
+  return guest;
 }

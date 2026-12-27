@@ -95,6 +95,38 @@ def fit_iris(I, op, side):
     f = lambda p: (np.abs((E[:, 0] - p[0]) / p[2]) ** 2.15 + np.abs((E[:, 1] - p[1]) / p[3]) ** 2.15) ** (1 / 2.15) - 1
     r = optimize.least_squares(lambda p: np.r_[f(p) * 24, (p[3] / p[2] - 1.08) * 14], [(x0 + x1) / 2, yb - 26, (x1 - x0) / 2, 27], bounds=([(x0 + x1) / 2 - 4, yb - 34, (x1 - x0) / 2 - 2, 20], [(x0 + x1) / 2 + 4, yb - 16, (x1 - x0) / 2 + 3, 36]), loss='soft_l1', f_scale=1.); return [round(float(v), 2) for v in r.x]
 
+def face_effects(add, iris, face, by, scale):
+    """Bake optional effects in the same drawing space as the eyes, before rig fitting."""
+    (xl, yl, *_), (xr, yr, *_) = iris
+    cx, cy, half = (xl + xr) / 2, (yl + yr) / 2, (xr - xl) / 2
+    skin = ndi.grey_erosion(face, size=(7, 7))
+    u, v = (XX - cx) / half, (YY - by) / scale
+    # A wide wash across the nose, with darker strokes that taper at either end.
+    wash = np.exp(-((u / 1.72) ** 4 + (v / 34) ** 2)) * .42
+    ink = np.zeros_like(XX)
+    for side in (-1, 1):
+        for i in range(-4, 5):
+            x = cx + side * half * 1.17 + i * 7.8 * scale
+            h = (10.5 - .32 * i * i) * scale
+            y = by - 3 * scale
+            ink = np.maximum(ink, stroke([(x - .51*h, y + h), (x + .51*h, y - h)], 1.4 * scale, .35))
+    hot = ink * .72
+    alpha = hot + wash * (1 - hot)
+    color = np.array([250, 101, 122]) + (hot / np.maximum(alpha, .001))[..., None] * [-54, -37, -38]
+    add('blush_heavy', color, alpha * skin)
+    depth = (YY - cy) / scale
+    shade = ss(-152, -66, depth) * (1 - ss(-42, 50, depth)) * .68
+    add('eye_shadow', np.broadcast_to([65, 61, 108], color.shape), shade * skin)
+    # A rounded bead, narrowing to a curved tip. Keep a fine outline and a white glint.
+    x, y = (XX - xr - 1.1 * half) / (scale * 1.35), (YY - yr + 67 * scale) / (scale * 1.35)
+    radius = np.where(y < 26, 10 * ss(-4, 30, y), np.sqrt(np.maximum(0, 100 - (y - 26) ** 2)))
+    d = np.minimum(radius - np.abs(x + 2 * ss(0, 24, y)), 36 - y)
+    edge = ss(-.6, .6, d) * ss(-1, 4, y)
+    blue = [113, 187, 239] + ss(4, 34, y)[..., None] * np.array([115, 58, 15])
+    blue = [62, 128, 190] + (blue - [62, 128, 190]) * ss(.7, 2.6, d)[..., None]
+    glint = 1 - ss(.7, 1.3, np.hypot((x + 6) / 2.1, (y - 24) / 4.4))
+    add('sweat', blue + (255 - blue) * glint[..., None], edge)
+
 def build(c, out):
     os.makedirs(out, exist_ok=True); g = lambda k: rd(c.get('files', {}).get(k, k + '.png')); ox, oy = c.get('off', [0, 0]); mono = c.get('mono', False); L = {}; rep = {}
     M = g('bust'); en = np.zeros((H, W), np.uint8); x0, y0, x1, y1 = c['faceBox']; en[y0:y1, x0:x1] = 255
@@ -134,7 +166,16 @@ def build(c, out):
     rep['iris'] = iris; la = np.maximum(*lashes); m = np.zeros((H, W), np.float32)
     for b in c['eyebox'] + c['brow'] + c['crease'] + [c['nose'], c['mouthbox']]: m = np.maximum(m, rect(b, 2))
     for i, (U, Q) in enumerate(lids): m = np.maximum(m, (blur(np.maximum(lashes[i], op[i]), 4) > .02).astype(np.float32)); m = np.maximum(m, poly([(x, y - 3) for x, y in Q] + [(x, y + 12) for x, y in Q[::-1]], 2))
-    m = np.clip(m * 1.6, 0, 1); inn = ndi.grey_erosion(mj * (aE > .98), size=(9, 9)); base = fill(np.where((inn > .5)[..., None], CE, fill(CE, 1 - inn)), m); base = np.where((inn > .5)[..., None], base, CE)
+    if c.get('faceEffects'):
+        # The drawing may already have cheek hatching. Keep it out of the neutral skin.
+        for x, y, rx, ry in iris:
+            m = np.maximum(m, 1 - ss(.85, 1.35, np.hypot((XX - x) / (2.1 * rx), (YY - y - 1.8 * ry) / ry)))
+    m = np.clip(m * 1.6, 0, 1)
+    # Cyan highlights can key out like the background. Restoring the original
+    # colour inside those holes used to leave a blue square on the closed eye.
+    inn = ndi.grey_erosion(mj * ndi.binary_fill_holes(aE > .98), size=(9, 9))
+    base = fill(np.where((inn > .5)[..., None], CE, fill(CE, 1 - inn)), m)
+    base = np.where((inn > .5)[..., None], base, CE)
     diff = np.abs(CE - base).max(2); low = ss(jy - 6, jy + 6, YY); face = aE * mj * (1 - low) + mj * low; j = ndi.distance_transform_edt(~mi, return_distances=False, return_indices=True); base = base * (1 - low[..., None]) + np.where(mi[..., None], base, blur(base[j[0], j[1]], 1.2)) * low[..., None]; jl = jq[jq[:, 1] > jy - 2]; jl = jl[np.argsort(np.unwrap(np.arctan2(jl[:, 0] - cx, -(jl[:, 1] - c['mouthbox'][1]))))] if False else jl; ln = stroke(jl, jw * 1.5)[..., None] * low[..., None] * .95; FC = base.copy()
     left = []   # what is left of the iris and the white below the lid line must not stay on the skin when the eye closes
     for i_, (U, Q) in enumerate(lids):
@@ -157,6 +198,7 @@ def build(c, out):
             for q in range(-3, 4): hs = np.maximum(hs, stroke([(X0 + q * 11 + 5, by - 9), (X0 + q * 11 - 5, by + 9)], 2.0, .5))
         bl = hs * .8; bc = [70, 66, 68]
     add('blush', np.ones((H, W, 3), np.float32) * np.array(bc, np.float32), bl * (.62 if not mono else 1) * ndi.grey_erosion(face, size=(5, 5)))
+    if c.get('faceEffects'): face_effects(add, iris, face, by, bk)
     # eyes
     for i, (s, (U, Q)) in enumerate(zip('LR', lids)):
         up = np.interp(XX[0], [p[0] for p in U], [p[1] for p in U]); d = YY - up[None, :]; w0, w1, d0, d1 = c['white']; sh = (1 - ss(d0, d1, d))[..., None]
@@ -201,7 +243,8 @@ def build(c, out):
     if c.get('jawExact'):
         hp = CH[ndi.binary_erosion(aF > .97, iterations=3)]; hp = hp.reshape(-1, 3); u_ = (hp + 4) / np.linalg.norm(hp + 4, axis=1, keepdims=True); m_ = np.median(u_, 0); hp = hp[(u_ @ m_) / np.linalg.norm(m_) > .955]; hl = lum(hp);   # hair only: bows and hairpins have another colour
         q = lambda p0, p1: np.median(hp[(hl >= np.percentile(hl, p0)) & (hl <= np.percentile(hl, p1))], 0); own.setdefault('hairTint', [round(float(v), 2) for v in np.clip(np.sqrt((q(8, 22) + 4) / (q(45, 70) + 4)), .55, .96)])   # the far side falls into this hair's own shadow colour
-        own.setdefault('expr', {'sad': dict(AngleY=-5, AngleZ=-6, BrowY=.38, BrowA=1, BrowF=-.25, MouthForm=-.8, Eye=.88, EyeBallY=-.2, Cheek=.18, Dip=.18, Shoulder=.12)})
+        if not c.get('faceEffects'):
+            own.setdefault('expr', {'sad': dict(AngleY=-5, AngleZ=-6, BrowY=.38, BrowA=1, BrowF=-.25, MouthForm=-.8, Eye=.88, EyeBallY=-.2, Cheek=.18, Dip=.18, Shoulder=.12)})
     json.dump(dict(layers=L, line='rgb(%d,%d,%d)' % tuple(li), eyes=eyes, brow=brow, top=min(L['hair_top']['y'], L['hair_back']['y']) + 6, **own), open(f'{out}/head.json', 'w'), ensure_ascii=False)
     return rep
 if __name__ == '__main__':

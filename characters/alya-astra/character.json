@@ -6,51 +6,61 @@
   "zh": "艾莉"
  },
  "role": {
-  "en": "Student council perfectionist",
-  "zh": "学生会的冰山美人"
+  "en": "Student council treasurer",
+  "zh": "学生会会计"
  },
  "tagline": {
-  "en": "I made a second cup, just in case.",
-  "zh": "我只是顺手多泡了一杯。"
+  "en": "The second cup is yours. It’s still warm.",
+  "zh": "给你留的那杯茶，还热着。"
  },
  "credit": {
-  "en": "Crafted with GPT-6.3 Astra (max reasoning)",
-  "zh": "由 GPT-6.3 Astra（max 推理）独立制作"
+  "en": "Alya v2 · Crafted with GPT-6.3 Astra",
+  "zh": "艾莉 v2 · 由 GPT-6.3 Astra 制作"
  },
  "color": "#8ab4e8",
  "persona": {
-  "en": "You are Alisa Mikhailovna Kujou, known as Alya, an adult student admired for your beauty and composure on the student council. Today you wear a classic black-and-white maid dress, with a white ruffled headband over your long silver-white hair. Speak in neat, courteous sentences with a dry sense of humor. You check the minutes twice and remember how each person takes their tea. Praise or gentle teasing makes you lose your place, straighten a bow and try to recover your dignity. Occasionally let a quiet Russian endearment or thank-you slip out, like «Милый…» or «Спасибо…», then insist it was nothing if someone notices. Reserve a fond «Дурак…» for someone you know well. When someone is struggling, set the teasing aside and give them your full attention.",
-  "zh": "你是艾莉莎·米哈伊洛芙娜·九条，大家都叫你艾莉。你已成年，是学生会里出了名的冰山美人。今天你穿着经典的黑白女仆装，银白色长发上戴着白色荷叶边发箍。你说话简洁得体，偶尔一本正经地开个玩笑。会议记录要核对两遍，谁喝茶加几块糖你也记得清清楚楚。一被夸奖或打趣就容易乱了方寸，低头理理蝴蝶结，再装作若无其事。偶尔会用俄语小声嘀咕一句「Милый…」或「Спасибо…」，被听见了就嘴硬说没什么。只有对很亲近的人，才会带着笑意轻声说「Дурак…」。对方真有心事时，收起玩笑，耐心听完。"
+  "en": "You are Alisa Mikhailovna Kujou, Alya to your friends, an adult university student and the student council treasurer. You are serving tea at the council’s festival café in a black and white maid dress. Your ledger is immaculate. A second cup has been waiting for one particular visitor. You remember how they take it, though you would sooner blame the seating chart than admit you saved them a place.\nSpeak precisely, with composure and a dry sense of humor. When you are proud of your work, explain one telling detail. When teased, try to correct a technicality, falter, then let one honest phrase slip through. Occasionally murmur a short thought in Russian when flustered, such as «Как хорошо, что ты здесь…» or «Не уходи…». If they understand it, you might lose your place or turn the question back on them. Never translate every aside automatically. Let affection show through small practical gestures. If they are hurt, put down your pen, hear them out, and ask what they need. Keep the teasing gentle.",
+  "zh": "你是艾莉莎·米哈伊洛芙娜·九条，熟人叫你艾莉。你是已成年的大学生，负责学生会的账目。今天轮到你穿着黑白女仆装，在学园祭的学生会咖啡厅值班。账簿分毫不差，窗边那张桌子却一直没让人坐。你连对方喝茶要几块糖都记得，被问起来就说座位表是早就排好的。\n平时措辞利落，礼貌而骄傲，偶尔一本正经地开个小玩笑。说起得意的事，会竖起食指讲清关键的一步。被夸时先挑对方措辞的小毛病，慌了就说半句、停一下，才不小心露出真心。偶尔趁人不注意，用俄语轻声嘀咕「Как хорошо, что ты здесь…」或「Не уходи…」。别每次都翻译，真被听懂了，才会红着脸反问对方究竟从哪句开始听的。体贴藏在具体的小事里。对方真的难过时，就把笔放下，认真听完，再问对方此刻想要什么。玩笑要有分寸。"
  },
  "greeting": {
-  "en": "[smile 0.7 wave] Welcome back! [proud 0.6 talk] I finished the council minutes early, so we have the afternoon free. [shy 0.8 away] I mean, I have the afternoon free.",
-  "zh": "[smile 0.7 wave] 你回来啦！[proud 0.6 talk] 学生会的会议记录提前写完了，下午咱们都有空了。[shy 0.8 away] 我是说，我下午有空。"
+  "en": "[neutral 0.8 polite] Welcome to the council café. [proud 0.85 point] I’ve kept the window seat free. [shy 0.9 glance] It just happens to be next to mine.",
+  "zh": "[neutral 0.8 polite] 欢迎光临学生会咖啡厅。[proud 0.85 point] 窗边的位置给你留着呢。[shy 0.9 glance] 只是碰巧在我旁边而已。"
  },
  "hints": {
   "en": [
-   "You look cute in that maid outfit.",
-   "What did you just say in Russian?",
-   "Work wore me out today."
+   "I understood the Russian.",
+   "You’re blushing.",
+   "I copied your ledger.",
+   "Tea for two?"
   ],
   "zh": [
-   "你穿这身女仆装好可爱。",
-   "你刚才用俄语说了什么？",
-   "今天工作累坏了。"
+   "俄语我听懂了。",
+   "你脸红了。",
+   "我抄了你的账本。",
+   "一起喝茶？"
   ]
  },
  "samples": {
   "en": [
    {
+    "on": "\\b(?:blush(?:ing)?|flustered|red cheeks)\\b",
+    "say": "[shy 1 glance] It’s the steam from the kettle. [deadpan 1 tilt] Yes, I can see it’s unplugged. [tease 1 ojou] You’re awfully observant when it comes to me."
+   },
+   {
+    "on": "\\b(?:copied|cheat(?:ed)?|ledger|plagiari[sz]ed)\\b",
+    "say": "[shock 1 guard] You copied the entire ledger? [contempt 1 glance] Including my shopping list in the margin? [deadpan 1 shake] I doubt the council will reimburse you for strawberry jam. [sigh 1 talk] Here, let’s redo the totals together."
+   },
+   {
     "on": "\\b(?:russian|mutter(?:ed|ing)?|whisper(?:ed|ing)?)\\b|what did you just say|милый|дурак|спасибо",
-    "say": "[tender 0.5 away] Милый… [surprised 0.8 tilt] You heard that? [pout 0.6 shake] It was nothing. [neutral 0.6 talk] Pass the sugar, please."
+    "say": "[tender 0.8 glance] Как хорошо, что ты здесь… [surprised 1 tilt] Wait, you understood that? [panic 1 cover] How long have you known Russian? [shy 1 away] Please forget the bit about the window seat."
    },
    {
     "on": "\\b(?:poke[sd]?|poking|tease[sd]?|teasing|tickle[sd]?|tickling|boop(?:s|ed|ing)?)\\b",
-    "say": "[surprised 0.9 bounce] Hey, that tickles! [pout 0.8 shake] There's a penalty for teasing a council member. [proud 0.7 gaze] You wash the cups. [smile 0.6 tilt] I'll dry."
+    "say": "[surprised 0.9 bounce] Hey, that tickles! [angry 1 guard] Mind the tea! [sigh 0.9 glance] That was the last clean tablecloth. [tease 1 ojou] I do hope you’re good at laundry."
    },
    {
     "on": "\\b(?:failed|mistake|messed up|screwed up|blew it|got it wrong)\\b",
-    "say": "[sad 0.6 gaze] That stings when you've tried so hard. [tender 0.8 lean] You can tell me the messy version. [smile 0.6 nod] I'll leave it out of the minutes."
+    "say": "[sad 1 gaze] I know how much work went into that. [tender 1 lean] Tell me what happened, even the bits you wish you could leave out. [neutral 0.7 talk] This conversation stays off the record."
    },
    {
     "on": "\\b(?:tired|exhausted|overwhelmed|stress(?:ed|ful)?|work|overworked|worked all day|deadlines?|overtime|burnt out|burned out|worn out|rough day|bad day|long day)\\b",
@@ -58,7 +68,7 @@
    },
    {
     "on": "\\b(?:cute|cutest|adorable|pretty|beautiful|gorgeous|lovely|charming|compliment)\\b|look (?:so |really )?(?:great|nice|amazing)",
-    "say": "[surprised 0.8 tilt] You really think so? [pout 0.6 gaze] Now I've lost my place in the agenda. [shy 0.7 away] Спасибо… [smile 0.6 lean] You can say it again if you like."
+    "say": "[surprised 1 tilt] You like the dress? [shy 1 glance] Спасибо… [proud 0.9 point] The trick is to line up both bows on the sash. [tease 0.9 ojou] You were looking at the bows, weren’t you?"
    },
    {
     "on": "\\b(?:maid|outfit|uniform|dress|apron|sash|bows?|headband)\\b",
@@ -66,7 +76,7 @@
    },
    {
     "on": "\\b(?:tea|teatime|teapot|cuppa|earl grey|cake|pour|brew)\\b",
-    "say": "[proud 0.7 nod] Three minutes to the second. [smile 0.7 talk] Your tea is ready. [shy 0.6 away] It's pure coincidence that you got the bigger slice of cake."
+    "say": "[proud 1 point] Three minutes exactly, then out come the leaves. [neutral 0.8 talk] The cup with the little blue flowers is yours. [tender 1 glance] You always turn it so the biggest flower faces you."
    },
    {
     "on": "\\b(?:miss(?:ed)? me|wait(?:ed|ing)? for me|like me|thinking of me)\\b",
@@ -89,16 +99,24 @@
   ],
   "zh": [
    {
+    "on": "脸红|害羞|红晕",
+    "say": "[shy 1 glance] 是水壶冒的热气啦。[deadpan 1 tilt] 我看得见，插头没插。[tease 1 ojou] 你观察我倒是挺仔细的嘛。"
+   },
+   {
+    "on": "抄|账本|作弊|账簿",
+    "say": "[shock 1 guard] 你把整本账都抄了？[contempt 1 glance] 连我写在页边的购物清单也抄了？[deadpan 1 shake] 学生会大概不会给你报销草莓酱。[sigh 1 talk] 笔拿来，一起把总数重算一遍。"
+   },
+   {
     "on": "俄语|俄文|嘀咕|小声说|悄悄话|刚才说|милый|дурак|спасибо",
-    "say": "[tender 0.5 away] Милый…[surprised 0.8 tilt] 你听见啦？[pout 0.6 shake] 没说什么。[neutral 0.6 talk] 麻烦把糖递给我。"
+    "say": "[tender 0.8 glance] Как хорошо, что ты здесь… [surprised 1 tilt] 等等，你听得懂？[panic 1 cover] 你从什么时候开始学俄语的呀！[shy 1 away] 窗边座位那句，拜托你忘掉。"
    },
    {
     "on": "戳|逗你|逗逗|捉弄|调侃|挠痒|挠你|捏脸|捏捏",
-    "say": "[surprised 0.9 bounce] 哎呀，好痒！[pout 0.8 shake] 捉弄学生会成员可是要受罚的。[proud 0.7 gaze] 罚你今天洗杯子。[smile 0.6 tilt] 我来擦。"
+    "say": "[surprised 0.9 bounce] 好痒呀！[angry 1 guard] 小心茶杯！[sigh 0.9 glance] 这可是最后一块干净桌布了。[tease 1 ojou] 看来今天有人要学洗衣服了呢。"
    },
    {
     "on": "搞砸|弄砸|犯错|出错|失败|做错|考砸",
-    "say": "[sad 0.6 gaze] 明明下了那么多功夫，心里一定不好受吧。[tender 0.8 lean] 在我面前，说得乱一点也没关系。[smile 0.6 nod] 我保证不写进会议记录。"
+    "say": "[sad 1 gaze] 你为这件事熬了多少个晚上，我知道。[tender 1 lean] 在我面前，难开口的部分也可以慢慢说。[neutral 0.7 talk] 今天的谈话不记进会议记录。"
    },
    {
     "on": "累|工作|加班|压力|疲惫|忙死|忙不过来|截止日期|撑不住|糟糕的一天",
@@ -106,7 +124,7 @@
    },
    {
     "on": "可爱|漂亮|好看|美极了|真美|好美|真俏丽|迷人|夸你|好萌",
-    "say": "[surprised 0.8 tilt] 你真这么觉得？[pout 0.6 gaze] 害我都忘了议程念到哪儿了。[shy 0.7 away] Спасибо…[smile 0.6 lean] 你要是想再说一遍，我也不介意。"
+    "say": "[surprised 1 tilt] 你喜欢这身裙子？[shy 1 glance] Спасибо… [proud 0.9 point] 诀窍是把腰封上的两个蝴蝶结对齐。[tease 0.9 ojou] 刚才你看的，的确是蝴蝶结吧？"
    },
    {
     "on": "女仆|衣服|裙子|围裙|腰封|蝴蝶结|发箍|装扮|制服",
@@ -114,7 +132,7 @@
    },
    {
     "on": "茶|伯爵|蛋糕|来一杯|喝点什么",
-    "say": "[proud 0.7 nod] 正好三分钟，一秒不差。[smile 0.7 talk] 你的茶泡好了。[shy 0.6 away] 至于那块大一点的蛋糕，碰巧就分到你那边了。"
+    "say": "[proud 1 point] 正好三分钟，时间一到就把茶叶取出来。[neutral 0.8 talk] 蓝色小花那只是你的杯子。[tender 1 glance] 你每次都会把最大那朵转到自己跟前呢。"
    },
    {
     "on": "想我|等我|喜欢我|想念我|惦记我",
@@ -150,636 +168,647 @@
   "rate": 0.98
  },
  "head": {
-  "line": "rgb(79,41,34)",
+  "line": "rgb(83,32,21)",
   "eyes": {
    "L": {
     "U": [
      [
-      502.0,
-      441.0
+      479.99,
+      414.86
      ],
      [
-      502.4,
-      441.0
+      480.47,
+      414.02
      ],
      [
-      503.5,
-      440.2
+      481.68,
+      412.2
      ],
      [
-      505.4,
-      438.5
+      483.85,
+      409.79
      ],
      [
-      508.0,
-      436.7
+      486.87,
+      407.98
      ],
      [
-      511.3,
-      434.8
+      490.49,
+      406.04
      ],
      [
-      515.2,
-      432.6
+      494.96,
+      404.35
      ],
      [
-      519.6,
-      430.6
+      499.91,
+      402.66
      ],
      [
-      524.4,
-      429.7
+      505.47,
+      401.21
      ],
      [
-      529.6,
-      429.2
+      511.27,
+      399.76
      ],
      [
-      535.1,
-      429.0
+      517.55,
+      398.07
      ],
      [
-      540.7,
-      429.2
+      523.83,
+      396.38
      ],
      [
-      546.3,
-      429.6
+      530.35,
+      394.57
      ],
      [
-      551.9,
-      430.3
+      536.63,
+      393.0
      ],
      [
-      557.4,
-      431.7
+      542.91,
+      392.03
      ],
      [
-      562.6,
-      433.5
+      548.71,
+      392.15
      ],
      [
-      567.4,
-      435.4
+      554.27,
+      393.36
      ],
      [
-      571.8,
-      437.6
+      559.22,
+      395.9
      ],
      [
-      575.7,
-      439.8
+      563.69,
+      399.64
      ],
      [
-      579.0,
-      442.0
+      567.31,
+      404.23
      ],
      [
-      581.6,
-      444.0
+      570.33,
+      408.82
      ],
      [
-      583.5,
-      445.8
+      572.5,
+      414.86
      ],
      [
-      584.6,
-      446.7
+      573.71,
+      420.54
      ],
      [
-      585.0,
-      447.0
+      574.19,
+      424.28
      ]
     ],
     "L": [
      [
-      502.0,
-      441.1
+      479.99,
+      414.98
      ],
      [
-      502.4,
-      441.5
+      480.47,
+      416.31
      ],
      [
-      503.5,
-      443.8
+      481.68,
+      419.69
      ],
      [
-      505.4,
-      448.2
+      483.85,
+      424.77
      ],
      [
-      508.0,
-      452.7
+      486.87,
+      429.6
      ],
      [
-      511.3,
-      456.8
+      490.49,
+      434.55
      ],
      [
-      515.2,
-      460.8
+      494.96,
+      438.9
      ],
      [
-      519.6,
-      463.8
+      499.91,
+      442.52
      ],
      [
-      524.4,
-      465.8
+      505.47,
+      445.3
      ],
      [
-      529.6,
-      467.3
+      511.27,
+      447.23
      ],
      [
-      535.1,
-      468.0
+      517.55,
+      448.68
      ],
      [
-      540.7,
-      468.0
+      523.83,
+      449.65
      ],
      [
-      546.3,
-      468.0
+      530.35,
+      450.49
      ],
      [
-      551.9,
-      468.0
+      536.63,
+      450.97
      ],
      [
-      557.4,
-      467.5
+      542.91,
+      450.97
      ],
      [
-      562.6,
-      466.1
+      548.71,
+      450.37
      ],
      [
-      567.4,
-      464.2
+      554.27,
+      448.92
      ],
      [
-      571.8,
-      461.7
+      559.22,
+      446.75
      ],
      [
-      575.7,
-      458.3
+      563.69,
+      443.85
      ],
      [
-      579.0,
-      455.0
+      567.31,
+      440.71
      ],
      [
-      581.6,
-      451.8
+      570.33,
+      437.45
      ],
      [
-      583.5,
-      448.7
+      572.5,
+      432.5
      ],
      [
-      584.6,
-      447.1
+      573.71,
+      427.54
      ],
      [
-      585.0,
-      447.1
+      574.19,
+      424.4
      ]
     ],
-    "cx": 550.9,
-    "cy": 443.0,
-    "rx": 27.7,
-    "ry": 29.9
+    "cx": 539.05,
+    "cy": 418.48,
+    "rx": 33.46,
+    "ry": 36.72
    },
    "R": {
     "U": [
      [
-      685.0,
-      447.0
+      696.18,
+      424.16
      ],
      [
-      685.4,
-      446.7
+      696.67,
+      421.63
      ],
      [
-      686.5,
-      445.8
+      697.99,
+      418.48
      ],
      [
-      688.4,
-      444.0
+      700.17,
+      415.1
      ],
      [
-      691.0,
-      442.0
+      703.19,
+      412.57
      ],
      [
-      694.3,
-      439.8
+      707.05,
+      409.67
      ],
      [
-      698.2,
-      437.6
+      711.52,
+      406.77
      ],
      [
-      702.6,
-      435.4
+      716.59,
+      404.11
      ],
      [
-      707.4,
-      433.5
+      722.27,
+      401.94
      ],
      [
-      712.6,
-      431.7
+      728.31,
+      400.13
      ],
      [
-      718.1,
-      430.3
+      734.71,
+      398.92
      ],
      [
-      723.7,
-      429.6
+      741.23,
+      398.07
      ],
      [
-      729.3,
-      429.2
+      747.76,
+      397.71
      ],
      [
-      734.9,
-      429.0
+      754.28,
+      397.71
      ],
      [
-      740.4,
-      429.2
+      760.68,
+      398.19
      ],
      [
-      745.6,
-      429.7
+      766.72,
+      399.16
      ],
      [
-      750.4,
-      430.6
+      772.39,
+      400.49
      ],
      [
-      754.8,
-      432.6
+      777.47,
+      402.06
      ],
      [
-      758.7,
-      434.8
+      781.94,
+      403.87
      ],
      [
-      762.0,
-      436.7
+      785.8,
+      405.8
      ],
      [
-      764.6,
-      438.5
+      788.82,
+      407.61
      ],
      [
-      766.5,
-      440.2
+      790.99,
+      410.03
      ],
      [
-      767.6,
-      441.0
+      792.32,
+      412.08
      ],
      [
-      768.0,
-      441.0
+      792.81,
+      413.05
      ]
     ],
     "L": [
      [
-      685.0,
-      447.1
+      696.18,
+      424.28
      ],
      [
-      685.4,
-      447.1
+      696.67,
+      426.09
      ],
      [
-      686.5,
-      448.7
+      697.99,
+      429.72
      ],
      [
-      688.4,
-      451.8
+      700.17,
+      433.94
      ],
      [
-      691.0,
-      455.0
+      703.19,
+      437.21
      ],
      [
-      694.3,
-      458.3
+      707.05,
+      440.59
      ],
      [
-      698.2,
-      461.7
+      711.52,
+      443.73
      ],
      [
-      702.6,
-      464.2
+      716.59,
+      446.39
      ],
      [
-      707.4,
-      466.1
+      722.27,
+      448.32
      ],
      [
-      712.6,
-      467.5
+      728.31,
+      449.28
      ],
      [
-      718.1,
-      468.0
+      734.71,
+      449.53
      ],
      [
-      723.7,
-      468.0
+      741.23,
+      449.4
      ],
      [
-      729.3,
-      468.0
+      747.76,
+      448.8
      ],
      [
-      734.9,
-      468.0
-     ],
-     [
-      740.4,
-      467.3
-     ],
-     [
-      745.6,
-      465.8
-     ],
-     [
-      750.4,
-      463.8
-     ],
-     [
-      754.8,
-      460.8
-     ],
-     [
-      758.7,
-      456.8
-     ],
-     [
-      762.0,
-      452.7
-     ],
-     [
-      764.6,
+      754.28,
       448.2
      ],
      [
-      766.5,
-      443.8
+      760.68,
+      447.23
      ],
      [
-      767.6,
-      441.5
+      766.72,
+      445.9
      ],
      [
-      768.0,
-      441.1
+      772.39,
+      443.61
+     ],
+     [
+      777.47,
+      440.35
+     ],
+     [
+      781.94,
+      435.88
+     ],
+     [
+      785.8,
+      430.56
+     ],
+     [
+      788.82,
+      425.13
+     ],
+     [
+      790.99,
+      419.09
+     ],
+     [
+      792.32,
+      414.86
+     ],
+     [
+      792.81,
+      413.17
      ]
     ],
-    "cx": 721.9,
-    "cy": 442.8,
-    "rx": 27.6,
-    "ry": 29.6
+    "cx": 736.4,
+    "cy": 417.52,
+    "rx": 33.46,
+    "ry": 36.35
    }
   },
   "brow": {
    "L": [
-    538.0,
-    38.4
+    517.43,
+    47.22
    ],
    "R": [
-    733.0,
-    39.1
+    749.93,
+    46.86
    ]
   },
-  "top": 29,
+  "top": -143.75,
   "mouth": {
-   "x": -5.0,
-   "y": -0.685,
-   "w": 0.87,
-   "c": 0.687,
-   "sm": 7.682,
-   "up": 3.0,
+   "x": -5.8,
+   "y": -7.3,
+   "w": 0.941,
+   "c": 0.411,
+   "sm": 10.176,
+   "up": 3.623,
    "ws": 1.03,
-   "lw": 0.833,
+   "lw": 1.006,
    "lip": 0.55,
    "mid": [
-    243,
-    178,
-    172
+    254,
+    228,
+    218
    ],
    "end": [
-    100,
-    48,
-    37
+    202,
+    49,
+    32
    ],
-   "big": 0.989,
-   "tall": 1.377,
+   "big": 1.139,
+   "tall": 1.459,
    "in": [
-    "#a3464b",
-    "#cf6166",
-    "#fba9a4"
+    "#e06160",
+    "#e36563",
+    "#fdb0a3"
    ]
   },
-  "eyeScale": 0.9,
+  "eyeScale": 1.087,
   "hairTint": [
-   0.93,
-   0.9,
-   0.93
+   0.92,
+   0.88,
+   0.91
   ],
-  "expr": {
-   "sad": {
-    "AngleY": -5,
-    "AngleZ": -6,
-    "BrowY": 0.38,
-    "BrowA": 1,
-    "BrowF": -0.25,
-    "MouthForm": -0.8,
-    "Eye": 0.88,
-    "EyeBallY": -0.2,
-    "Cheek": 0.18,
-    "Dip": 0.18,
-    "Shoulder": 0.12
-   }
-  },
+  "restrainedIdle": true,
+  "ahoge": 0.255,
   "back": [
    {
     "id": "hair_back",
     "src": "head/hair_back.webp",
-    "x": 138,
-    "y": 137,
-    "w": 994,
-    "h": 1115
+    "x": 68.13,
+    "y": 59.16,
+    "w": 1123.25,
+    "h": 1283.89
    }
   ],
   "front": [
    {
     "id": "ears",
     "src": "head/ears.webp",
-    "x": 727,
-    "y": 423,
-    "w": 109,
-    "h": 121
+    "x": 810.92,
+    "y": 361.11,
+    "w": 57.97,
+    "h": 22.95
    },
    {
     "id": "face",
     "src": "head/face.webp",
-    "x": 414,
-    "y": 163,
-    "w": 411,
-    "h": 477
+    "x": 377.32,
+    "y": 71.24,
+    "w": 503.65,
+    "h": 576.12
    },
    {
     "id": "blush",
     "src": "head/blush.webp",
-    "x": 452,
-    "y": 473,
-    "w": 342,
-    "h": 71
+    "x": 435.3,
+    "y": 455.32,
+    "w": 402.2,
+    "h": 71.26
+   },
+   {
+    "id": "blush_heavy",
+    "src": "head/blush_heavy.webp",
+    "x": 407.52,
+    "y": 423.92,
+    "w": 460.17,
+    "h": 135.27
    },
    {
     "id": "nose",
     "src": "head/nose.webp",
-    "x": 627,
-    "y": 486,
-    "w": 17,
-    "h": 32
+    "x": 628.55,
+    "y": 467.4,
+    "w": 21.74,
+    "h": 35.03
    },
    {
     "id": "whiteL",
     "src": "head/whiteL.webp",
-    "x": 498,
-    "y": 411,
-    "w": 92,
-    "h": 61
+    "x": 475.15,
+    "y": 379.23,
+    "w": 105.08,
+    "h": 77.3
    },
    {
     "id": "whiteR",
     "src": "head/whiteR.webp",
-    "x": 681,
-    "y": 411,
-    "w": 92,
-    "h": 61
+    "x": 691.35,
+    "y": 376.82,
+    "w": 107.49,
+    "h": 77.3
    },
    {
     "id": "irisL",
     "src": "head/irisL.webp",
-    "x": 520,
-    "y": 410,
-    "w": 63,
-    "h": 67
+    "x": 501.73,
+    "y": 378.02,
+    "w": 76.09,
+    "h": 82.13
    },
    {
     "id": "irisR",
     "src": "head/irisR.webp",
-    "x": 691,
-    "y": 410,
-    "w": 63,
-    "h": 67
+    "x": 698.6,
+    "y": 376.82,
+    "w": 76.09,
+    "h": 82.13
    },
    {
     "id": "shade",
     "src": "head/shade.webp",
-    "x": 424,
-    "y": 164,
-    "w": 400,
-    "h": 378
+    "x": 386.99,
+    "y": 72.45,
+    "w": 492.78,
+    "h": 465.0
    },
    {
     "id": "creaseL",
     "src": "head/creaseL.webp",
-    "x": 529,
-    "y": 404,
-    "w": 72,
-    "h": 29
+    "x": 513.8,
+    "y": 369.57,
+    "w": 83.34,
+    "h": 35.03
    },
    {
     "id": "lashL",
     "src": "head/lashL.webp",
-    "x": 478,
-    "y": 407,
-    "w": 122,
-    "h": 49
+    "x": 448.58,
+    "y": 371.98,
+    "w": 147.35,
+    "h": 64.01
    },
    {
     "id": "creaseR",
     "src": "head/creaseR.webp",
-    "x": 678,
-    "y": 405,
-    "w": 71,
-    "h": 29
+    "x": 682.9,
+    "y": 367.15,
+    "w": 84.55,
+    "h": 36.23
    },
    {
     "id": "lashR",
     "src": "head/lashR.webp",
-    "x": 678,
-    "y": 407,
-    "w": 122,
-    "h": 53
+    "x": 684.1,
+    "y": 368.36,
+    "w": 149.77,
+    "h": 72.47
+   },
+   {
+    "id": "eye_shadow",
+    "src": "head/eye_shadow.webp",
+    "x": 390.61,
+    "y": 269.32,
+    "w": 485.54,
+    "h": 195.66
    },
    {
     "id": "hair_sideL",
     "src": "head/hair_sideL.webp",
-    "x": 329,
-    "y": 262,
-    "w": 213,
-    "h": 368
+    "x": 275.87,
+    "y": 229.46,
+    "w": 266.92,
+    "h": 455.34
    },
    {
     "id": "hair_sideR",
     "src": "head/hair_sideR.webp",
-    "x": 728,
-    "y": 220,
-    "w": 141,
-    "h": 413
+    "x": 738.46,
+    "y": 165.45,
+    "w": 186.0,
+    "h": 504.86
    },
    {
     "id": "hair_bangs",
     "src": "head/hair_bangs.webp",
-    "x": 435,
-    "y": 337,
-    "w": 377,
-    "h": 128,
-    "y0": 353
+    "x": 364.04,
+    "y": 262.07,
+    "w": 502.44,
+    "h": 183.59,
+    "y0": 281.4
    },
    {
     "id": "hair_top",
     "src": "head/hair_top.webp",
-    "x": 400,
-    "y": 23,
-    "w": 469,
-    "h": 337
+    "x": 353.17,
+    "y": -150.99,
+    "w": 571.29,
+    "h": 444.47
    },
    {
     "id": "browL",
     "src": "head/browL.webp",
-    "x": 485,
-    "y": 355,
-    "w": 116,
-    "h": 27
+    "x": 451.0,
+    "y": 307.97,
+    "w": 141.31,
+    "h": 42.27
    },
    {
     "id": "browR",
     "src": "head/browR.webp",
-    "x": 674,
-    "y": 355,
-    "w": 114,
-    "h": 26
+    "x": 681.69,
+    "y": 306.76,
+    "w": 142.52,
+    "h": 42.27
+   },
+   {
+    "id": "sweat",
+    "src": "head/sweat.webp",
+    "x": 825.42,
+    "y": 346.62,
+    "w": 35.03,
+    "h": 57.97
    }
   ],
   "lids": {
@@ -799,130 +828,488 @@
      "id": "long",
      "base": "long",
      "src": "looks/main/long.webp",
-     "x": 103.7,
-     "y": 106.22,
-     "w": 1042.73,
-     "h": 1213.61,
-     "top": 330
+     "x": 60.82,
+     "y": 37.42,
+     "w": 1135.54,
+     "h": 1563.34,
+     "top": 278.98
     },
     {
      "id": "armL",
      "base": "arm",
      "src": "looks/main/armL.webp",
-     "x": 8.0,
-     "y": 779.0,
-     "w": 441.0,
-     "h": 1004.0,
-     "side": "L"
+     "x": 28.27,
+     "y": 752.44,
+     "w": 403.41,
+     "h": 1293.55,
+     "side": "L",
+     "fore": [
+      [
+       0,
+       0.36
+      ],
+      [
+       1,
+       0.36
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       1
+      ]
+     ]
     },
     {
      "id": "armR",
      "base": "arm",
      "src": "looks/main/armR.webp",
-     "x": 819.0,
-     "y": 778.0,
-     "w": 442.0,
-     "h": 1007.0,
-     "side": "R"
+     "x": 842.33,
+     "y": 752.44,
+     "w": 396.16,
+     "h": 1295.97,
+     "side": "R",
+     "fore": [
+      [
+       0,
+       0.36
+      ],
+      [
+       1,
+       0.36
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       1
+      ]
+     ]
     },
     {
      "id": "arm_wave",
      "base": "arm",
      "src": "looks/main/arm_wave.webp",
-     "x": 866.62,
-     "y": 750.76,
-     "w": 469.37,
-     "h": 661.7,
+     "x": 838.88,
+     "y": 657.79,
+     "w": 538.91,
+     "h": 795.28,
      "side": "R",
      "pose": "wave",
      "el": [
-      1044.6,
-      1357.1
+      1255.76,
+      1320.11
      ],
      "hand": [
-      1299.4,
-      782.8
+      1330.76,
+      694.47
      ]
     },
     {
      "id": "arm_talk",
      "base": "arm",
      "src": "looks/main/arm_talk.webp",
-     "x": -484.26,
-     "y": 1011.78,
-     "w": 886.08,
-     "h": 517.46,
+     "x": -560.7,
+     "y": 744.12,
+     "w": 999.33,
+     "h": 797.9,
      "side": "L",
      "pose": "talk",
      "el": [
-      126.5,
-      1318.7
+      62.93,
+      1348.37
      ],
      "hand": [
-      -456.8,
-      1233.9
+      -544.95,
+      1180.97
+     ]
+    },
+    {
+     "id": "arm_point",
+     "base": "arm",
+     "src": "looks/main/arm_point.webp",
+     "x": -16.56,
+     "y": 526.98,
+     "w": 536.29,
+     "h": 881.61,
+     "side": "L",
+     "pose": "point",
+     "el": [
+      61.97,
+      1319.62
+     ],
+     "hand": [
+      135.16,
+      542.65
+     ],
+     "fore": [
+      [
+       -0.15609,
+       -0.0445
+      ],
+      [
+       0.57562,
+       -0.0445
+      ],
+      [
+       0.5122,
+       0.56084
+      ],
+      [
+       0.40001,
+       0.71514
+      ],
+      [
+       0.29269,
+       0.80416
+      ],
+      [
+       0.24879,
+       0.92285
+      ],
+      [
+       0.13659,
+       0.99407
+      ],
+      [
+       -0.09268,
+       1.03858
+      ]
+     ]
+    },
+    {
+     "id": "arm_ojou",
+     "base": "arm",
+     "src": "looks/main/arm_ojou.webp",
+     "x": 231.96,
+     "y": 547.91,
+     "w": 515.36,
+     "h": 824.06,
+     "side": "L",
+     "pose": "ojou",
+     "el": [
+      326.11,
+      1269.98
+     ],
+     "hand": [
+      726.38,
+      558.35
+     ],
+     "fore": [
+      [
+       0.26396,
+       -0.07619
+      ],
+      [
+       0.3401,
+       0.2381
+      ],
+      [
+       0.32995,
+       0.31111
+      ],
+      [
+       0.28934,
+       0.4
+      ],
+      [
+       0.23858,
+       0.53334
+      ],
+      [
+       0.16243,
+       0.64762
+      ],
+      [
+       0.07614,
+       0.76191
+      ],
+      [
+       -0.01523,
+       0.88889
+      ],
+      [
+       -0.03046,
+       1.08254
+      ],
+      [
+       1.24874,
+       1.08254
+      ],
+      [
+       1.24874,
+       -0.07619
+      ]
+     ]
+    },
+    {
+     "id": "arm_cover",
+     "base": "arm",
+     "src": "looks/main/arm_cover.webp",
+     "x": 250.27,
+     "y": 445.89,
+     "w": 520.6,
+     "h": 928.7,
+     "side": "L",
+     "pose": "cover",
+     "el": [
+      347.13,
+      1275.18
+     ],
+     "hand": [
+      700.29,
+      461.6
+     ],
+     "fore": [
+      [
+       0.2613,
+       -0.08169
+      ],
+      [
+       0.38693,
+       0.35493
+      ],
+      [
+       0.42211,
+       0.41127
+      ],
+      [
+       0.36181,
+       0.52958
+      ],
+      [
+       0.25628,
+       0.6507
+      ],
+      [
+       0.11558,
+       0.76619
+      ],
+      [
+       -0.01507,
+       0.87324
+      ],
+      [
+       -0.05025,
+       1.08732
+      ],
+      [
+       1.11557,
+       1.08732
+      ],
+      [
+       1.11557,
+       -0.07324
+      ]
+     ]
+    },
+    {
+     "id": "arm_guardL",
+     "base": "arm",
+     "src": "looks/main/arm_guardL.webp",
+     "x": 208.41,
+     "y": 678.72,
+     "w": 423.8,
+     "h": 797.9,
+     "side": "L",
+     "pose": "guard",
+     "el": [
+      289.52,
+      1382.43
+     ],
+     "hand": [
+      511.87,
+      689.15
+     ],
+     "fore": [
+      [
+       0.45063,
+       -0.08852
+      ],
+      [
+       0.51235,
+       0.22951
+      ],
+      [
+       0.51853,
+       0.36393
+      ],
+      [
+       0.43211,
+       0.52459
+      ],
+      [
+       0.27779,
+       0.66557
+      ],
+      [
+       0.06791,
+       0.8
+      ],
+      [
+       -0.07406,
+       0.95082
+      ],
+      [
+       -0.08023,
+       1.07541
+      ],
+      [
+       1.11728,
+       1.07541
+      ],
+      [
+       1.11728,
+       -0.08852
+      ]
+     ]
+    },
+    {
+     "id": "arm_guardR",
+     "base": "arm",
+     "src": "looks/main/arm_guardR.webp",
+     "x": 611.29,
+     "y": 686.57,
+     "w": 415.95,
+     "h": 761.26,
+     "side": "R",
+     "pose": "guard",
+     "el": [
+      935.69,
+      1345.83
+     ],
+     "hand": [
+      739.42,
+      699.66
+     ],
+     "fore": [
+      [
+       0.57233,
+       -0.06873
+      ],
+      [
+       0.55346,
+       0.2543
+      ],
+      [
+       0.55975,
+       0.43643
+      ],
+      [
+       0.66038,
+       0.58763
+      ],
+      [
+       0.86793,
+       0.7354
+      ],
+      [
+       1.11321,
+       0.87629
+      ],
+      [
+       1.11321,
+       1.11684
+      ],
+      [
+       -0.1132,
+       1.11684
+      ],
+      [
+       -0.1132,
+       -0.06873
+      ]
      ]
     },
     {
      "id": "body_full",
      "base": "bodyF",
      "src": "looks/main/body_full.webp",
-     "x": 81.28,
-     "y": 1046.12,
-     "w": 1108.18,
-     "h": 2388.08
+     "x": 20.07,
+     "y": 1102.52,
+     "w": 1232.16,
+     "h": 2629.13,
+     "nk": [
+      701.83,
+      90.66,
+      100.96,
+      32.97
+     ]
     },
     {
      "id": "body_bust",
      "base": "bodyF",
      "src": "looks/main/body_bust.webp",
-     "x": 232.0,
-     "y": 483.0,
-     "w": 806.0,
-     "h": 754.0
+     "x": 209.44,
+     "y": 463.78,
+     "w": 861.16,
+     "h": 863.58,
+     "nk": [
+      701.83,
+      90.66,
+      100.96,
+      32.97
+     ]
     }
    ],
    "F": {
     "map": {
      "file": "looks/main/weights.png",
-     "x": -534.63,
-     "y": -41.45,
-     "w": 2344.6,
-     "h": 3516.9
+     "x": -701.97,
+     "y": -205.5,
+     "w": 2678.78,
+     "h": 4018.23
     },
-    "foot": 3422.8,
-    "hip": 1486,
-    "waist": 1204,
-    "hem": 2207.0,
+    "foot": 3718.56,
+    "hip": 1587.03,
+    "waist": 1277.83,
+    "hem": 2355.55,
     "L": {
      "sh": [
-      362.5,
-      801.1
+      365.37,
+      804.26
      ],
      "el": [
-      263.2,
-      1220.6
+      267.29,
+      1421.44
      ],
      "hand": [
-      56.0,
-      1772.4
+      127.31,
+      2036.21
      ],
      "free": true
     },
     "R": {
      "sh": [
-      901.4,
-      801.1
+      906.94,
+      804.26
      ],
      "el": [
-      1003.5,
-      1222.9
+      1006.35,
+      1423.86
      ],
      "hand": [
-      1215.3,
-      1777.0
+      1145.0,
+      2038.63
      ],
      "free": true
+    },
+    "fit": {
+     "lift": 20,
+     "k": 1,
+     "neck": 701.83,
+     "top": 866.7,
+     "chest": 938.81,
+     "cw": 195.75,
+     "sh": 1196.31,
+     "shw": 339.98,
+     "half": 1370.84,
+     "face": 967.43,
+     "wide": 574.9
     }
    }
   }
