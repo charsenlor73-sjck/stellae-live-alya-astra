@@ -59,11 +59,17 @@ python -I tools/make.py 图片.png --id alice2 --about "长大后的爱丽丝。
 [remember: 对方一月要去新公司上班]
 ```
 
-- **情绪、强度、动作。** 情绪：`neutral listening thinking smile happy surprised shy tender pout sad proud`。动作：`nod shake tilt lean bounce breathe gaze away wave talk`。
+- 标签先写情绪和强度，最后可以加一个动作。全部名称见[标签列表](src/brain.js)。每个角色能用哪些手势，取决于角色包里有哪些手臂图层。
 - 标签不会显示，也不会念出来。回答一边生成一边切成句子，第一句出来角色就开始演。嘴型跟着正在播放的声音走。
 - `remember` 把小事记在你自己的电脑上，在页面里可以删掉。摸头会作为动作告诉模型。
 
 想把角色放进自己的网页，代码例子见[英文说明](README.md#how-the-words-move-the-body)。`src/brain.js` 是提示词和标签解析，`src/director.js` 管文字、声音和身体的时间，`src/rig.js` 是 WebGL 骨架。
+
+## 测试艾莉 v3
+
+选中艾莉，展开「艾莉表情 / 动作快捷测试栏」，可以试用 18 种表情、8 个动作和 3 个镜头。再点一次选中的手势就能放下手臂。「静止待机态对照」会立即定格在全身正面，点旁边的播放键恢复互动。
+
+自动截图时，等 `window.stellae.ready` 为真并选中艾莉，再用 [`window.__alyaTest` 示例](README.md#testing-alya-v3) 操作。每次调用返回时，画布 `#cv` 已经定格。先选表情，再设置叠加效果。腮红范围是 0 到 2，暗影和汗滴是 0 到 1。传入 `null` 可以恢复该表情的默认效果。
 
 ## 角色
 
@@ -77,7 +83,7 @@ python -I tools/make.py 图片.png --id alice2 --about "长大后的爱丽丝。
 
 - 这是我们自己写的小骨架，动起来是 Live2D 那种风格。它不是 Cubism 模型，不能读写 `.moc3`。Live2D 是 Live2D Inc. 的商标。
 - 浏览器没有 WebGL2 时（图形加速被关、部分内置浏览器），网页会改用处理器画图，能正常用，画面稍软。
-- 角色正面朝向你，可以转头和倾身，不能转身或走路。一只手臂能挥手，另一只能摊手，手指不能单独动。
+- 角色一直正面朝向你，可以转头、倾身和切换手势。每个手势都有对应的手部画稿，手指不能单独动。
 - 在我们的陪伴应用里使用 `.stellae.zip` 角色的功能**正在接入，现在还不能用**。应用正在内测，可以到 [stellae.world](https://stellae.world) 申请。
 
 ## 许可

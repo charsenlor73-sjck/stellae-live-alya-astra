@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {BeatParser, CORE, STUDIO_GESTURES, emotionName, systemPrompt} from '../src/brain.js';
+import {BeatParser, CORE, EMOTIONS, STUDIO_GESTURES, emotionName, systemPrompt} from '../src/brain.js';
 import {Director} from '../src/director.js';
 import {Rig, EXPR, DEF, NAMES} from '../src/rig.js';
 import {importPack, exportPack, unzip, zip} from '../src/pack.js';
@@ -49,9 +49,10 @@ test('both scripts use all 13 expressions and all eight studio gestures', () => 
     assert.equal(emotionName(a),b);
 });
 
-test('expression endpoints, spring impulses, and immediate reset', () => {
+test('all 18 expression endpoints, spring impulses, and immediate reset', () => {
   const r = rigFor(alya);
-  for (const e of CORE) {
+  assert.equal(new Set(EMOTIONS).size,18);
+  for (const e of EMOTIONS) {
     r.setExpr(e);
     frames(r);
     for (const [key,v] of Object.entries(EXPR[e])) {
@@ -59,6 +60,10 @@ test('expression endpoints, spring impulses, and immediate reset', () => {
       assert.ok(Math.abs(r.v[key] - v) < .001, e + ' ' + key);
     }
     assert.equal(r.v.ParamMouthStyle, EXPR[e].ParamMouthStyle ?? 0);
+    assert.ok(Math.min(r.v.ParamEyeLOpen,r.v.ParamEyeROpen) >= .68, e);
+    assert.equal(r.v.ParamSweat > 0, e === 'panic', e);
+    assert.equal(r.v.ParamEyeShadow > 0, ['angry','contempt'].includes(e), e);
+    assert.equal(r.eyeLightMix, e === 'neutral' ? 0 : 1, e);
   }
   for (const e of ['surprised', 'panic', 'shy']) {
     r.resetRest(); r.setExpr(e); frames(r, 4);
@@ -73,6 +78,12 @@ test('expression endpoints, spring impulses, and immediate reset', () => {
   assert.equal(r.motions.length,0);
   assert.deepEqual(r.over,{});
   assert.equal(r.v.ParamEyeLOpen,1);
+  assert.equal(r.eyeLightMix,0);
+  r.play('_head');
+  for (let i=0;i<145;i++) {
+    frames(r,1);
+    assert.ok(Math.min(r.v.ParamEyeLOpen,r.v.ParamEyeROpen) > .9);
+  }
 });
 
 test('director pairs only available gestures and interrupted arms return to rest', () => {
@@ -125,7 +136,7 @@ test('v1 pack manifest resolves complete optional layers and ordinary packs', as
       assert.ok((await (await fetch(url)).blob()).size);
     });
     if (ch === alya) {
-      for (const id of ['arm_point','arm_ojou','arm_cover','arm_guardL','arm_guardR','blush_heavy','sweat','eye_shadow'])
+      for (const id of ['arm_point','arm_ojou','arm_cover','arm_guardL','arm_guardR','blush','blush_lines','blush_heavy','sweat','eye_shadow'])
         assert.equal(data.layers.filter(l=>l.id===id).length,1,id);
       assert.deepEqual(data.layers.filter(l=>l.pose==='guard').map(l=>l.side).sort(),['L','R']);
     }
@@ -136,6 +147,47 @@ let canvas;
 try { canvas = createRequire(import.meta.url)('@napi-rs/canvas') } catch (e) {
   if (e.code !== 'MODULE_NOT_FOUND') throw e;
 }
+test('Alya keeps the original resting glint, an unbroken angry lip and the Shock highlight',
+  {skip: !canvas && 'install the optional @napi-rs/canvas dependency for raster checks'}, async () => {
+    const {canvasRig} = await import('../tools/look-canvas.mjs');
+    const r = await canvasRig(dir(alya.id),alya,'main',600,660);
+    r.gl.fixed = true;
+    const g = r.cv.getContext('2d'), nose = r.draw.find(l=>l.id==='nose');
+    r.resetRest();
+    let neutral;
+    for (const name of ['neutral','listening','shy','panic','angry','shock','neutral']) {
+      r.setExpr(name);
+      // Let the hair and ribbon springs settle after the last head turn.
+      frames(r, name==='neutral' && neutral ? 600 : 120);
+      r.render();
+      const {s,ox,oy} = r.matrix();
+      const [x,y] = r.deform(nose,nose.x+nose.w*.5,nose.y+nose.h*.36);
+      const rgba = g.getImageData(ox+x*s,oy+y*s,1,1).data;
+      assert.equal(Math.min(...rgba)>248,name==='neutral',name);
+      if (name==='neutral') {
+        const current = r.cv.toBuffer('image/png');
+        if (neutral) assert.ok(current.equals(neutral),'neutral changed after returning from Shock');
+        neutral = current;
+      }
+      if (name!=='angry' && name!=='shock') continue;
+      const {width:w,height:h} = r.mc;
+      const data = r.mc.getContext('2d').getImageData(0,0,w,h).data;
+      const ink = new Uint8Array(w);
+      let highlight = 0;
+      for (let i=0;i<data.length;i+=4) {
+        const col = (i/4)%w;
+        ink[col] = Math.max(ink[col],data[i+3]);
+        if (data[i+3]>192 && data[i+1]>245) highlight++;
+      }
+      if (name==='shock') assert.ok(highlight>100);
+      else {
+        assert.equal(highlight,0);
+        const start = ink.findIndex(a=>a>198), end = ink.findLastIndex(a=>a>198);
+        assert.ok(end-start>w/4 && ink.slice(start,end+1).every(a=>a>150),'gap in the angry lip');
+      }
+    }
+  });
+
 test('Canvas2D draws the new pack and then an ordinary one, with no blue blink pixels',
   {skip: !canvas && 'install the optional @napi-rs/canvas dependency for raster checks'}, async () => {
     const {canvasRig} = await import('../tools/look-canvas.mjs');
@@ -143,7 +195,7 @@ test('Canvas2D draws the new pack and then an ordinary one, with no blue blink p
     r.gl.fixed = true;
     r.resetRest();
     const g = r.cv.getContext('2d');
-    for (const openness of [1,.05,0]) {
+    for (const openness of [1,.24,.13,.05,0]) {
       r.over = {ParamEyeLOpen:openness,ParamEyeROpen:openness};
       r.step(1/60); r.render();
       const {s,ox,oy} = r.matrix();

@@ -13,8 +13,8 @@
   "zh": "给你留的那杯茶，还热着。"
  },
  "credit": {
-  "en": "Alya v2 · Crafted with GPT-6.3 Astra",
-  "zh": "艾莉 v2 · 由 GPT-6.3 Astra 制作"
+  "en": "Alya v3 · Crafted with GPT-6.3 Astra",
+  "zh": "艾莉 v3 · 由 GPT-6.3 Astra 制作"
  },
  "color": "#8ab4e8",
  "persona": {
@@ -177,6 +177,13 @@
  ],
  "head": {
   "restrainedIdle": true,
-  "ahoge": 0.255
+  "ahoge": 0.255,
+  "eyeLight": true,
+  "mouth": {
+   "end": [140, 74, 66],
+   "mid": [181, 88, 82],
+   "lw": 0.91,
+   "in": ["#C84B55", "#E47779", "#F79B95"]
+  }
  }
 }

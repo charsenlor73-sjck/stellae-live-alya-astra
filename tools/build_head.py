@@ -1,5 +1,6 @@
 """Head builder: six drawings of one character -> layered head for the rig.
    python -I build_head.py recipe.json out_dir
+   python -I build_head.py --effects-only characters/<id>/head
 Reads (paths come from the recipe): bust, front hair, back hair, bald face with features, laughing face.
 Landmarks in the recipe are pixels of the 1254x1254 bust drawing. `off` moves them onto the rig's head."""
 import cv2, json, os, sys, numpy as np
@@ -95,37 +96,96 @@ def fit_iris(I, op, side):
     f = lambda p: (np.abs((E[:, 0] - p[0]) / p[2]) ** 2.15 + np.abs((E[:, 1] - p[1]) / p[3]) ** 2.15) ** (1 / 2.15) - 1
     r = optimize.least_squares(lambda p: np.r_[f(p) * 24, (p[3] / p[2] - 1.08) * 14], [(x0 + x1) / 2, yb - 26, (x1 - x0) / 2, 27], bounds=([(x0 + x1) / 2 - 4, yb - 34, (x1 - x0) / 2 - 2, 20], [(x0 + x1) / 2 + 4, yb - 16, (x1 - x0) / 2 + 3, 36]), loss='soft_l1', f_scale=1.); return [round(float(v), 2) for v in r.x]
 
-def face_effects(add, iris, face, by, scale):
-    """Bake optional effects in the same drawing space as the eyes, before rig fitting."""
-    (xl, yl, *_), (xr, yr, *_) = iris
-    cx, cy, half = (xl + xr) / 2, (yl + yr) / 2, (xr - xl) / 2
-    skin = ndi.grey_erosion(face, size=(7, 7))
-    u, v = (XX - cx) / half, (YY - by) / scale
-    # A wide wash across the nose, with darker strokes that taper at either end.
-    wash = np.exp(-((u / 1.72) ** 4 + (v / 34) ** 2)) * .42
-    ink = np.zeros_like(XX)
-    for side in (-1, 1):
-        for i in range(-4, 5):
-            x = cx + side * half * 1.17 + i * 7.8 * scale
-            h = (10.5 - .32 * i * i) * scale
-            y = by - 3 * scale
-            ink = np.maximum(ink, stroke([(x - .51*h, y + h), (x + .51*h, y - h)], 1.4 * scale, .35))
-    hot = ink * .72
-    alpha = hot + wash * (1 - hot)
-    color = np.array([250, 101, 122]) + (hot / np.maximum(alpha, .001))[..., None] * [-54, -37, -38]
-    add('blush_heavy', color, alpha * skin)
-    depth = (YY - cy) / scale
-    shade = ss(-152, -66, depth) * (1 - ss(-42, 50, depth)) * .68
-    add('eye_shadow', np.broadcast_to([65, 61, 108], color.shape), shade * skin)
-    # A rounded bead, narrowing to a curved tip. Keep a fine outline and a white glint.
-    x, y = (XX - xr - 1.1 * half) / (scale * 1.35), (YY - yr + 67 * scale) / (scale * 1.35)
-    radius = np.where(y < 26, 10 * ss(-4, 30, y), np.sqrt(np.maximum(0, 100 - (y - 26) ** 2)))
-    d = np.minimum(radius - np.abs(x + 2 * ss(0, 24, y)), 36 - y)
-    edge = ss(-.6, .6, d) * ss(-1, 4, y)
-    blue = [113, 187, 239] + ss(4, 34, y)[..., None] * np.array([115, 58, 15])
-    blue = [62, 128, 190] + (blue - [62, 128, 190]) * ss(.7, 2.6, d)[..., None]
-    glint = 1 - ss(.7, 1.3, np.hypot((x + 6) / 2.1, (y - 24) / 4.4))
-    add('sweat', blue + (255 - blue) * glint[..., None], edge)
+def face_effects(out, head):
+    """Write just the five colour effects, in the unfitted head's coordinates.
+
+    Use the saved face alpha in both build modes. Nothing is sampled from a
+    flattened portrait, and a rebuild never needs to reopen the source art.
+    """
+    layers = head['layers']
+    face = layers['face']
+    with Image.open(os.path.join(out, 'face.webp')) as im:
+        alpha = np.asarray(im.getchannel('A'), np.float32) / 255
+    assert alpha.shape == (face['h'], face['w'])
+    left, right = (head['eyes'][s] for s in 'LR')
+    cx = (left['cx'] + right['cx']) * .5
+    cy = (left['cy'] + right['cy']) * .5
+    unit = (right['cx'] - left['cx']) / 200
+    yy, xx = np.indices(alpha.shape, np.float32)
+    x = (xx + face['x'] + .5 - cx) / unit
+    y = (yy + face['y'] + .5 - cy) / unit
+    # Feather *inside* the jaw and temples, even when the face turns.
+    skin = alpha * ss(2, 25, ndi.distance_transform_edt(alpha > .94) / unit)
+
+    def save(name, rgb, opacity):
+        a = (255 * np.clip(opacity * skin, 0, 1)).round().astype(np.uint8)
+        rows, cols = np.nonzero(a)
+        x0, y0 = max(0, int(cols.min()) - 3), max(0, int(rows.min()) - 3)
+        x1, y1 = min(face['w'], int(cols.max()) + 4), min(face['h'], int(rows.max()) + 4)
+        rgba = np.empty((*a.shape, 4), np.uint8)
+        rgba[:, :, :3] = np.round(rgb)
+        rgba[:, :, 3] = a
+        im = Image.fromarray(rgba[y0:y1, x0:x1])
+        im.save(os.path.join(out, name + '.webp'), lossless=True, method=6, exact=True)
+        layers[name] = dict(x=face['x'] + x0, y=face['y'] + y0, w=x1-x0, h=y1-y0)
+
+    def tint(light, dark, strength):
+        return light + (np.array(dark) - light) * strength[..., None]
+
+    # Two overlapping washes follow each zygomatic arch. Keep a clear
+    # central channel in the everyday blush, including the feathered edge.
+    u = np.abs(x)
+    v = y - 66 + .125 * (u - 116) + .019 * x
+    def wash(dx, dy, sx, sy):
+        return np.exp(-.5 * ((dx / sx)**2 + (dy / sy)**2))
+    bloom = .66 * wash(u - 120, v, 43, 23) + .34 * wash(u - 98, v + 5, 58, 33)
+    cheeks = bloom * ss(27, 84, u) * ss(18, 47, y)
+    save('blush', tint([255, 183, 172], [255, 169, 158], cheeks), .44 * cheeks)
+
+    # A warmer second pass melts into the bridge below the eyes. Use the
+    # union of the two washes to avoid a seam or doubled colour at the nose.
+    bridge = wash(x, y - 53 - .0009*x*x, 99, 27)
+    outer = wash(u - 123, v + 3, 57, 34)
+    heat = (1 - (1 - .67 * bridge) * (1 - .62 * outer)) * ss(-18, 34, y)
+    save('blush_heavy', tint([255, 156, 145], [255, 133, 125], outer), .56 * heat)
+
+    # Each stroke has its own start, run, rise, width in the 1254 drawing,
+    # opacity and bow. Analytic edge coverage preserves subpixel tips.
+    marks = [
+        [(-151, 66, 8, 11, .83, .28, .20), (-144, 72, 15, 16, 1.02, .36, -.33),
+         (-131, 70, 11, 15, .89, .31, .21), (-124, 75, 18, 21, 1.11, .40, -.27),
+         (-111, 72, 12, 17, 1.04, .36, .32), (-99, 71, 13, 13, .94, .34, -.22),
+         (-90, 67, 8, 10, .81, .28, .13)],
+        [(80, 66, 8, 10, .83, .28, .16), (88, 69, 11, 15, .96, .34, -.24),
+         (99, 72, 17, 19, 1.10, .39, .32), (111, 68, 10, 14, .90, .30, -.21),
+         (117, 71, 15, 20, 1.12, .41, -.36), (130, 66, 14, 14, .98, .35, .23),
+         (142, 62, 7, 11, .82, .28, -.11)]
+    ]
+    ink = np.zeros_like(x)
+    for cheek in marks:
+        for x0, y0, dx, dy, width, opacity, bow in cheek:
+            length = np.hypot(dx, dy)
+            along = np.clip(((x - x0)*dx - (y - y0)*dy) / length**2, 0, 1)
+            arc = 4 * along * (1 - along)
+            dist = np.abs(((x - x0)*dy + (y - y0)*dx) / length + bow*arc) * unit
+            coverage = np.clip(.5 + .5*width*arc**.38 - dist, 0, 1)
+            ink = np.maximum(ink, opacity * coverage * ss(0, .26, arc))
+    save('blush_lines', [242, 142, 136], ink)
+
+    # Darkest at the bang roots. The lower boundary curves around the
+    # eye sockets and reaches zero before the upper lashes.
+    depth = y - 10 * wash(x, 0, 43, 1) + 8 * (x / 184)**2
+    shade = ss(-350, -207, depth) * (1 - ss(-114, -36, depth))
+    save('eye_shadow', tint([156, 119, 112], [139, 103, 98], shade), .88 * shade)
+
+    # Small bead low on the cheek, with a warm refracted rim and a glint.
+    dx, dy = x + 118, y - 99
+    radius = np.hypot((dx + .10*dy) / (4.7 + .15*np.clip(dy, -8, 5)), dy / 7.7)
+    light = wash(dx+1.4, dy+2.1, 1.5, 2.25) + .68 * wash(dx, dy-4.6, 3.2, 1.25)
+    pearl = tint([189, 150, 142], [242, 249, 246], 1 - ss(.61, 1, radius))
+    save('sweat', tint(pearl, [255, 255, 255], light),
+         (1 - ss(.90, 1.12, radius)) * (.38 + .38*ss(.56, .95, radius) + .60*light))
+
 
 def build(c, out):
     os.makedirs(out, exist_ok=True); g = lambda k: rd(c.get('files', {}).get(k, k + '.png')); ox, oy = c.get('off', [0, 0]); mono = c.get('mono', False); L = {}; rep = {}
@@ -189,16 +249,16 @@ def build(c, out):
     for t in range(2, 36, 2): ext = np.maximum(ext, np.maximum(ndi.shift(el, (-t * .12, t), order=1), ndi.shift(er_, (-t * .12, -t), order=1)))
     ext = ext * (mj > .02); add('ears', np.where((mj > .02)[..., None], sk, EC), np.maximum(ear, ext))
     add('nose', CE, ss(3, 13, diff) * rect(c['nose'], 1) * (1 if c.get('noseLight', True) else ss(2, 10, blur(lum(base) - le, .7))))
-    # blush
-    bk = 1 / c['fit'][0] if c.get('fit') else 1; by = (c['LL'][len(c['LL']) // 2][1] + 40 * bk); bl = np.zeros((H, W), np.float32); bc = c.get('blush', [246, 120, 116])
-    for X0 in (np.mean([p[0] for p in c['UL']]) - 14 * bk, np.mean([p[0] for p in c['UR']]) + 14 * bk): bl = np.maximum(bl, np.exp(-(((XX - X0) / 46 / bk) ** 2 + ((YY - by) / 20 / bk) ** 2) * 1.5))
-    if mono:   # manga blush = short slanted strokes
-        hs = np.zeros((H, W), np.float32)
-        for X0 in (np.mean([p[0] for p in c['UL']]) - 6, np.mean([p[0] for p in c['UR']]) + 6):
-            for q in range(-3, 4): hs = np.maximum(hs, stroke([(X0 + q * 11 + 5, by - 9), (X0 + q * 11 - 5, by + 9)], 2.0, .5))
-        bl = hs * .8; bc = [70, 66, 68]
-    add('blush', np.ones((H, W, 3), np.float32) * np.array(bc, np.float32), bl * (.62 if not mono else 1) * ndi.grey_erosion(face, size=(5, 5)))
-    if c.get('faceEffects'): face_effects(add, iris, face, by, bk)
+    # Legacy and monochrome packs without separate effect layers.
+    if not c.get('faceEffects'):
+        bk = 1 / c['fit'][0] if c.get('fit') else 1; by = (c['LL'][len(c['LL']) // 2][1] + 40 * bk); bl = np.zeros((H, W), np.float32); bc = c.get('blush', [246, 120, 116])
+        for X0 in (np.mean([p[0] for p in c['UL']]) - 14 * bk, np.mean([p[0] for p in c['UR']]) + 14 * bk): bl = np.maximum(bl, np.exp(-(((XX - X0) / 46 / bk) ** 2 + ((YY - by) / 20 / bk) ** 2) * 1.5))
+        if mono:   # manga blush = short slanted strokes
+            hs = np.zeros((H, W), np.float32)
+            for X0 in (np.mean([p[0] for p in c['UL']]) - 6, np.mean([p[0] for p in c['UR']]) + 6):
+                for q in range(-3, 4): hs = np.maximum(hs, stroke([(X0 + q * 11 + 5, by - 9), (X0 + q * 11 - 5, by + 9)], 2.0, .5))
+            bl = hs * .8; bc = [70, 66, 68]
+        add('blush', np.ones((H, W, 3), np.float32) * np.array(bc, np.float32), bl * (.62 if not mono else 1) * ndi.grey_erosion(face, size=(5, 5)))
     # eyes
     for i, (s, (U, Q)) in enumerate(zip('LR', lids)):
         up = np.interp(XX[0], [p[0] for p in U], [p[1] for p in U]); d = YY - up[None, :]; w0, w1, d0, d1 = c['white']; sh = (1 - ss(d0, d1, d))[..., None]
@@ -245,8 +305,27 @@ def build(c, out):
         q = lambda p0, p1: np.median(hp[(hl >= np.percentile(hl, p0)) & (hl <= np.percentile(hl, p1))], 0); own.setdefault('hairTint', [round(float(v), 2) for v in np.clip(np.sqrt((q(8, 22) + 4) / (q(45, 70) + 4)), .55, .96)])   # the far side falls into this hair's own shadow colour
         if not c.get('faceEffects'):
             own.setdefault('expr', {'sad': dict(AngleY=-5, AngleZ=-6, BrowY=.38, BrowA=1, BrowF=-.25, MouthForm=-.8, Eye=.88, EyeBallY=-.2, Cheek=.18, Dip=.18, Shoulder=.12)})
-    json.dump(dict(layers=L, line='rgb(%d,%d,%d)' % tuple(li), eyes=eyes, brow=brow, top=min(L['hair_top']['y'], L['hair_back']['y']) + 6, **own), open(f'{out}/head.json', 'w'), ensure_ascii=False)
+    head = dict(layers=L, line='rgb(%d,%d,%d)' % tuple(li), eyes=eyes, brow=brow, top=min(L['hair_top']['y'], L['hair_back']['y']) + 6, **own)
+    if c.get('faceEffects'):
+        for job in JOBS:
+            job.result()
+        face_effects(out, head)
+    with open(f'{out}/head.json', 'w', encoding='utf-8') as file:
+        json.dump(head, file, ensure_ascii=False)
     return rep
+
 if __name__ == '__main__':
-    r = json.load(open(sys.argv[1], encoding='utf-8')); OUT = os.path.abspath(sys.argv[2]); os.chdir(r.get('dir') or '.'); print(r['id'], json.dumps(build(r['head'], OUT), ensure_ascii=False))
-    [j.result() for j in JOBS]
+    OUT = os.path.abspath(sys.argv[2])
+    if sys.argv[1] == '--effects-only':
+        manifest = os.path.join(OUT, 'head.json')
+        with open(manifest, encoding='utf-8') as file:
+            head = json.load(file)
+        face_effects(OUT, head)
+        with open(manifest, 'w', encoding='utf-8') as file:
+            json.dump(head, file, ensure_ascii=False)
+    else:
+        r = json.load(open(sys.argv[1], encoding='utf-8'))
+        os.chdir(r.get('dir') or '.')
+        print(r['id'], json.dumps(build(r['head'], OUT), ensure_ascii=False))
+        for job in JOBS:
+            job.result()

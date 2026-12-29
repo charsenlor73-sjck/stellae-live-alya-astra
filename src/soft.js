@@ -34,7 +34,7 @@ export function softGL(cv) {
     if (!as || !at) return;
     const {d: T, w: tw, h: th} = level(tex, Math.max(0, Math.min(6, Math.floor(Math.log2(Math.sqrt(at * tw0 * th0 / as)) + .35)))), mx = tw - 1, my = th - 1, o = Math.round(Math.min(1, U.o) * 256), sd = U.sd, shade = sd[2] !== 0; let S;
     if (shade) { S = new Uint16Array(256 * 3); const st = U.st, a = Math.abs(sd[2]), sg = Math.sign(sd[2]); for (let i = 0; i < 256; i++) { const q = (sd[0] + i / 255 * sd[1]) * sg, f = sm(.05, 1, q) * a, hi = 1 + sd[3] * a * sm(.1, .9, -q); for (let c = 0; c < 3; c++) S[i * 3 + c] = Math.round((1 + (st[c] - 1) * f) * hi * 256) } }
-    const plain = !shade && o === 256;
+    const plain = !shade && o === 256 && !U.noseFade;
     for (let q = 0; q < count; q += 3) {
       const a = I[q] * 4, b = I[q + 1] * 4, c = I[q + 2] * 4, x0 = X(a), y0 = Y(a), x1 = X(b), y1 = Y(b), x2 = X(c), y2 = Y(c), det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (det > -1e-6 && det < 1e-6) continue;
       const u0 = V[a + 2] * tw - .5, v0 = V[a + 3] * th - .5, u1 = V[b + 2] * tw - .5 - u0, v1 = V[b + 3] * th - .5 - v0, u2 = V[c + 2] * tw - .5 - u0, v2 = V[c + 3] * th - .5 - v0;
@@ -55,7 +55,8 @@ export function softGL(cv) {
           let al = s >>> 24; if (!al) continue;
           if (!plain) {
             if (shade) { const k = (tx * 255 / mx | 0) * 3; let R = (s & 255) * S[k] >> 8, G = (s >> 8 & 255) * S[k + 1] >> 8, Q = (s >> 16 & 255) * S[k + 2] >> 8; if (R > al) R = al; if (G > al) G = al; if (Q > al) Q = al; s = (al << 24 | Q << 16 | G << 8 | R) >>> 0 }
-            if (o < 256) { s = (((s & 0xff00ff) * o >>> 8 & 0xff00ff) | ((s >>> 8 & 0xff00ff) * o & 0xff00ff00)) >>> 0; al = s >>> 24 }
+            const opacity = U.noseFade ? Math.round(o * (1 - U.noseFade * (1 - sm(.61, .70, (v / 65536 + .5) / th)))) : o;
+            if (opacity < 256) { s = (((s & 0xff00ff) * opacity >>> 8 & 0xff00ff) | ((s >>> 8 & 0xff00ff) * opacity & 0xff00ff00)) >>> 0; al = s >>> 24 }
           }
           if (al === 255) px[i] = s; else { const g = px[i], k = 256 - al - (al >> 7); px[i] = s + (((g & 0xff00ff) * k >>> 8 & 0xff00ff) | ((g >>> 8 & 0xff00ff) * k & 0xff00ff00)) }
         }

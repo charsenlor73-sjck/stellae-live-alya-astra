@@ -59,7 +59,7 @@ The model writes one short tag before each sentence:
 [remember: they start a new job in January]
 ```
 
-- **Emotion, strength, gesture.** Emotions: `neutral listening thinking smile happy surprised shy tender pout sad proud`. Gestures: `nod shake tilt lean bounce breathe gaze away wave talk`.
+- Put the emotion and strength first, then an optional gesture. See [the tag lists](src/brain.js) for all names. The character's drawings determine which arm poses are available.
 - Tags are never shown or spoken. The answer is cut into sentences while it streams in, so the character begins after the first one. The mouth follows the voice that is playing.
 - `remember` keeps small facts on your computer, and you can delete them in the page. A pat on the head reaches the model as an action.
 
@@ -88,6 +88,24 @@ requestAnimationFrame(function draw(now) {
 
 </details>
 
+## Testing Alya v3
+
+Select Alya and open **艾莉表情 / 动作快捷测试栏**. The dock animates 18 expressions and eight gestures. Select the same gesture again to lower her arms. **Reset Rest** freezes the full figure, and the play button resumes interaction.
+
+For repeatable screenshots, wait for `window.stellae.ready` and select Alya. Each helper call draws a fixed frame on `#cv` before returning.
+
+```js
+const alya = window.__alyaTest
+alya.resetRest()
+alya.setCamera('bust')       // full, bust, face
+alya.setExpression('panic', 1)
+alya.setGesture('cover')     // pass '' to release the pose
+alya.setOverlays({cheek: 2, shadow: 0, sweat: 0.9})
+// Capture #cv here, then call alya.resume() to return to live motion.
+```
+
+Set the expression before overriding effects. Blush ranges from 0 to 2, shadow and sweat from 0 to 1. Pass `null` for an effect to restore its expression value.
+
 ## The characters
 
 - **Stellae (星黎):** the girl at the centre of [Stellae World](https://stellae.world), in four outfits.
@@ -100,7 +118,7 @@ They are AI characters and say so when someone sincerely asks.
 
 - This is a small rig of our own that moves in the Live2D style. It is not a Cubism model and does not read or write `.moc3`. Live2D is a trademark of Live2D Inc.
 - Without WebGL2 (graphics acceleration off, some embedded browsers) the page draws on the processor. It works, a little softer.
-- Characters face the viewer. They turn the head and lean, but do not turn around or walk. One arm can wave and the other can open its palm; fingers do not move one by one.
+- Characters can turn their heads, lean and change arm poses. They face the viewer throughout. Each hand pose uses a drawing with fixed fingers.
 - Support for `.stellae.zip` characters in our companion app is **in the works**; it is not there yet. The app is in closed beta, and you can ask for a place at [stellae.world](https://stellae.world).
 
 ## Licence

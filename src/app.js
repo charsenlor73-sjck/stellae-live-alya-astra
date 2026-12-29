@@ -30,8 +30,8 @@ async function open(c, lookId, quiet) {
         busy++; abort?.abort(); dir.stop(); cap(''); last?.classList.remove('on');
       },
       camera(view, cut) { base = dir.home = view; rig.shot(view, {cut}); shots() },
-      refresh(action) {
-        if (action === 'reset') { $('#mesh').classList.remove('on'); layerPanel() }
+      refresh(action, capture) {
+        if (action === 'reset' || (capture && action === 'expression')) { $('#mesh').classList.remove('on'); layerPanel() }
         if (action !== 'camera' && action !== 'gesture') rigPanel();
         meter();
       },
@@ -84,7 +84,13 @@ function status() { const b = brain.info, e = $('#brain'); e.classList.toggle('l
 function sound() { $('#snd').textContent = t(voice.on && voice.ready ? 'von' : 'voff'); $('#snd').classList.toggle('on', !!(voice.on && voice.ready)) }
 function rigPanel() {
   const chip = (k, f) => el('button', {textContent: nm(k), onclick: e => { go(); studio.resume(); f(k); if (EXPR[k]) $('#rig').querySelectorAll('[data-e]').forEach(b => b.classList.toggle('on', b === e.currentTarget)) }});
-  const lab = p => lang === 'zh' ? DEF[p].name : p.replace('Param', '').replace(/([a-z])([A-Z])/g, '$1 $2'); const ex = EMOTIONS.map(k => { const b = chip(k, k => rig.setExpr(k)); b.dataset.e = 1; return b }), act = k => dir.gesture(k, true);
+  const lab = p => lang === 'zh' ? DEF[p].name : p.replace('Param', '').replace(/([a-z])([A-Z])/g, '$1 $2');
+  const ex = EMOTIONS.map(k => {
+    const b = chip(k, name => rig.setExpr(name));
+    b.dataset.e = k;
+    b.classList.toggle('on', k === rig.expr);
+    return b;
+  }), act = k => dir.gesture(k, true);
   const available = GESTURES.filter(k => !needsArm(k) || rig.poses[k]);
   $('#rig').replaceChildren(el('h3', {textContent: t('emotions')}), el('div', {className: 'chips'}, ...ex), el('h3', {textContent: t('gestures')}), el('div', {className: 'chips'}, ...available.map(k => chip(k, act))), el('h3', {}, t('params'), el('button', {textContent: t('reset'), onclick: () => { studio.animate(); rig.over = {}; rigPanel() }})),
     ...PARAMS.flatMap(g => g[1]).map(([k]) => { const p = DEF[k], o = el('output', {textContent: ''}), i = el('input', {type: 'range', min: p.min, max: p.max, step: k === 'ParamMouthStyle' ? 1 : (p.max - p.min) / 200, value: rig.over[k] ?? p.def, oninput: () => { studio.animate(); rig.over[k] = +i.value; o.textContent = (+i.value).toFixed(p.max > 5 ? 0 : 2) }}); i.setAttribute('aria-label', lab(k)); return el('label', {className: 'sl'}, el('span', {textContent: lab(k)}), i, o) }));
@@ -135,6 +141,9 @@ new ResizeObserver(() => rig && size()).observe($('#stage'));
 let t0 = 0, fr = 0; function frame(dt) { dir.frame(); rig.step(dt); rig.render(); if (fr++ % 3 === 0) { meter(); studio.sync() } } function tick(now) { if (!X.manual && !studio.frozen) { const dt = Math.min(.05, (now - t0) / 1000 || .016); t0 = now; if (!document.hidden) frame(dt) } requestAnimationFrame(tick) }
 const X = window.stellae = {frame, send, say, open, load, voice, brain, get rig() { return rig }, get dir() { return dir }, get chars() { return chars }, get lang() { return lang }, manual: false};   // handy in the console and for recording
 (async () => {
-  brain.connect().then(s => { if (s.voice) voice.mode = 'bridge'; status(); warm() });
+  // GitHub Pages is static. Only installations with a server can host the bridge.
+  if (!location.hostname.endsWith('.github.io')) {
+    brain.connect().then(s => { if (s.voice) voice.mode = 'bridge'; status(); warm() });
+  }
   const ids = await (await fetch('characters/index.json')).json(); chars = await Promise.all(ids.map(i => character(i))); const [a, b] = store('last') || []; await open(chars.find(c => c.id === a) || chars[0], b); X.ready = true;
 })().catch(e => { $('#load p').textContent = e.message; console.error(e) });

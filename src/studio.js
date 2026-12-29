@@ -1,7 +1,7 @@
-import {CORE, STUDIO_GESTURES, needsArm, emotionName} from './brain.js';
+import {EMOTIONS, STUDIO_GESTURES, needsArm, emotionName} from './brain.js';
 import {DEF, NAMES, clamp} from './rig.js';
 
-const effects = {cheek: 'ParamCheek', shadow: 'ParamEyeShadow', sweat: 'ParamSweat'};
+const effects = {cheek: 'ParamCheek', lines: 'ParamBlushLines', shadow: 'ParamEyeShadow', sweat: 'ParamSweat'};
 const cameras = {full: 'full', bust: 'half', half: 'half', face: 'face'};
 
 // The dock animates between selections. The public test API instead presents a
@@ -29,7 +29,7 @@ export function createStudio(rig, {interrupt, camera, refresh}) {
       find(group).append(button);
     }
   }
-  select('#studioExpressions', 'expression', CORE);
+  select('#studioExpressions', 'expression', EMOTIONS);
   select('#studioGestures', 'gesture', STUDIO_GESTURES);
 
   const choices = buttons('#studioControls button[data-expression], [data-gesture], [data-camera], [data-effect], [data-cheek]');
@@ -38,6 +38,7 @@ export function createStudio(rig, {interrupt, camera, refresh}) {
     if (dock.hidden) return;
     for (const button of choices) {
       const {expression, gesture, camera, effect, cheek} = button.dataset;
+      if (effect === 'sweat') button.disabled = rig.expr !== 'panic' || rig.exprK <= .78;
       const pressed = expression ? expression === rig.expr : gesture ? gesture === rig.pose :
         camera ? cameras[camera] === rig.shotName : effect ? level(effects[effect]) > 0 :
         Number(cheek) === Math.ceil(level(effects.cheek));
@@ -85,7 +86,16 @@ export function createStudio(rig, {interrupt, camera, refresh}) {
     begin();
     if (action === 'expression') {
       const [name, strength] = value;
-      for (const id of Object.values(effects)) delete rig.over[id];
+      // A captured expression must not inherit a hidden layer, slider lock,
+      // mesh or a hand covering the mouth from a previous test.
+      if (capture) {
+        rig.flags.mesh = false;
+        rig.vis = {...rig.vis0};
+        rig.over = {};
+        rig.setPose('');
+      } else {
+        for (const id of Object.values(effects)) delete rig.over[id];
+      }
       rig.setExpr(name, strength);
     } else if (action === 'gesture') {
       rig.setPose(value);
@@ -109,7 +119,7 @@ export function createStudio(rig, {interrupt, camera, refresh}) {
     }
     if (capture && !frozen) still();
     sync();
-    refresh(action);
+    refresh(action, capture);
   }
   const api = {
     setExpression(name, strength = 1) {
@@ -129,7 +139,7 @@ export function createStudio(rig, {interrupt, camera, refresh}) {
     if (expression) apply('expression', [expression, 1]);
     else if (gesture) apply('gesture', active && gesture === rig.pose ? '' : gesture);
     else if (camera) apply('camera', camera);
-    else if (cheek !== undefined) apply('effects', {cheek});
+    else if (cheek !== undefined) apply('effects', {cheek, lines: 0});
     else if (effect) apply('effects', {[effect]: level(effects[effect]) > 0 ? 0 : 1});
     else if (button.id === 'resetRest') api.resetRest();
     else if (button.id === 'resumeLive') resume();

@@ -33,7 +33,7 @@
     </button>
     <div id="studioControls" hidden>
       <div class="studioGroup">
-        <h3>表情 <small>Expression</small></h3><div id="studioExpressions"></div>
+        <h3 id="expressionLabel">表情 <small>Expressions · 18</small></h3><div id="studioExpressions" role="group" aria-labelledby="expressionLabel"></div>
       </div>
       <div class="studioGroup">
         <h3>动作 <small>Gesture</small></h3><div id="studioGestures"></div>
@@ -43,9 +43,13 @@
         <div id="studioCheek">
           <button data-cheek="0" title="No blush">无</button>
           <button data-cheek="1" title="Soft blush">1档轻红晕</button>
-          <button data-cheek="2" title="Heavy blush with hatching">2档满脸斜线红晕</button>
+          <button data-cheek="2" title="Full flush">2档满颊红晕</button>
         </div>
-        <div id="studioEffects"><button data-effect="shadow">蔑视暗影 Shadow</button><button data-effect="sweat">汗滴 Sweat</button></div>
+        <div id="studioEffects">
+          <button data-effect="lines" title="Blush strokes">细斜线</button>
+          <button data-effect="shadow" title="Forehead shadow">额头阴影</button>
+          <button data-effect="sweat" title="仅用于慌乱 · Panic only">微汗</button>
+        </div>
       </div>
       <div class="studioGroup">
         <h3>镜头 <small>Camera</small></h3>
